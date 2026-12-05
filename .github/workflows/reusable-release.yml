@@ -506,17 +506,19 @@ jobs:
 
       - name: Checksums
         working-directory: dist
-        # 只哈希普通文件：qiansi/mujian 会把前端目录 stage 进 dist/，
-        # sha256sum * 撞上目录直接 exit 1。maxdepth 1 = 只要顶层产物
-        # （二进制 + extra-files 如 web-dist.zip），与 softprops 的
-        # dist/* 上传范围一致（其内部同样 statSync 过滤目录）。
+        # 只哈希二进制产物：qiansi/mujian 的 frontend-stage 会把静态文件
+        # 拷进根 dist/（供 Dockerfile COPY），它们不该进 release，也不该
+        # 进 SHA256SUMS。extra-files（如 web-dist.zip）由 publish 单独挂。
         run: |
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 \
+          find . -maxdepth 1 -type f -name '${{ inputs.binary-name }}-*' ! -name SHA256SUMS.txt -print0 \
             | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v3
         with:
+          # 与 checksum 范围一致：只发二进制 + 显式 extra-files + 校验和。
+          # dist/* 会把 stage 进来的 favicon/index.html 一并挂上（mujian 实测）。
           files: |
-            dist/*
+            dist/${{ inputs.binary-name }}-*
+            dist/SHA256SUMS.txt
             ${{ inputs.extra-files }}
