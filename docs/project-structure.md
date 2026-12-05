@@ -83,7 +83,8 @@ entrypoint 本身还有五种位置、两种命名。这些分裂**不会让任�
 |---|---|---|
 | `web/embed.go` | tuqie、zhichang | embed 指令放前端目录内直读构建输出，免 stage command |
 | 根 `package.json` 工具包 | mujian | 只放测试工具依赖（happy-dom/playwright-core），不承担前端构建 |
-| 根 `dist/` CI 暂存区 | qiansi、qingye、mujian | 运行时静态交付型：Dockerfile `COPY dist`，env 指向 |
+| 根 `dist/` 双写暂存 | mujian | **内嵌 + 根 `dist/` 并存**：Dockerfile `COPY dist` 供镜像静态目录，embed 位同步供单文件二进制。qiansi、qingye 已于 2026-12-06 改为纯 embed，不再属于本例外 |
+| 磁盘交付（不 embed） | qbhive | `web/static` 手写静态、无 npm 构建链；Dockerfile `COPY web/static`，运行时读盘。与「单文件」类 AGENTS 声称互斥，`check-embed.py` 按登记放行 |
 | 无 compose | diarum、yuexi、bili-dl、whoami | compose 是「可选」节点，单容器部署不强制 |
 
 ### Makefile 与 scripts/build.sh 的分工
@@ -133,8 +134,8 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 |---|---|---|---|---|
 | shenshi | 根 + `cmd/shenshi` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 第 1 批 |
 | feixi | 根 + `cmd/feixi` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 第 1 批 |
-| qingye | 根 + `cmd/qingye` | web/·SvelteKit（根 `dist/` 暂存，运行时 `WEB_DIR`） | 公共基镜 + `CMD`（两数据目录） | ✓ 第 3 批 |
-| mujian | 根 + `cmd/mujian` | web/·SvelteKit（embed 位 `internal/web/dist` + 根 `dist/` 暂存） | 公共基镜（debian）+ `CMD` | ✓ 第 3 批 |
+| qingye | 根 + `cmd/qingye` | web/·SvelteKit（embed 位 `internal/web/dist`；2026-12-06 自根 `dist/`+`WEB_DIR` 迁入） | 公共基镜 + `CMD`（两数据目录） | ✓ 第 3 批 + embed 迁移 |
+| mujian | 根 + `cmd/mujian` | web/·SvelteKit（embed 位 `internal/web/dist` + 根 `dist/` 双写，已登记） | 公共基镜（debian）+ `CMD` | ✓ 第 3 批 |
 | huozhi | 根 + `cmd/huozhi-server` | web/·SvelteKit | 保留 entrypoint（生成 JWT）→ 调基镜 | ✓ 第 2 批 |
 | bili-history | 根 + `cmd/bili-history` | web/·Nuxt（generate→`.output/public`） | 公共基镜 + `CMD`（加装 ffmpeg） | ✓ 第 2 批 |
 | diarum | 根 + `cmd/diarum` | web/·SvelteKit（embed 位 `internal/static/build`，登记变体） | 公共基镜 + `CMD`；无 compose | ✓ 第 2 批 |
@@ -143,7 +144,7 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 | qbhive | 根 + `cmd/server` | `web/static`·纯静态 | 公共基镜 + `CMD` | ✓ 第 4 批 |
 | tuqie | 根 + `cmd/tuqie` | web/·Vite（`web/embed.go` 变体） | 公共基镜 + `CMD` | ✓（`scripts/build.sh`） |
 | whoami | 根 + `cmd/whoami` | 无（`internal/web` Go 模板） | 公共基镜 + `CMD`；无 compose | ✓ 第 4 批 |
-| qiansi | 根 + `cmd/server` | web/·Vite | 公共基镜 + `CMD` | ✓（根 dist/ 暂存是标准一部分） |
+| qiansi | 根 + `cmd/server` | web/·Vite（embed 位 `internal/web/dist`；2026-12-06 自运行时 `QIANSI_WEB_DIR` 迁入，release 不再发 `web-dist.zip`） | 公共基镜 + `CMD`（只 COPY 二进制） | ✓ + embed 迁移 |
 | guanfu | 根 + `cmd/guanfu` | web/·SvelteKit | 公共基镜 + `CMD` | ✓（**仓内参照实现**） |
 | chaxin | 根 + `cmd/server` | web/·纯静态（build.sh 手搓） | 公共基镜 + `CMD` | ✓（npm=False 已登记） |
 | yuexi | 根平铺 | 无（Go 模板+tailwind CLI） | 公共基镜 + `CMD` | ✓ |
@@ -179,7 +180,8 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 | 第 4 批 ✓ 2026-10-17 | zhichang、qbhive、liuxia、whoami | deploy/ 回收；补 .dockerignore；compose 改名+entrypoint 移位；whoami 轻量收尾。liuxia 是本批唯一需 cmd 化的根平铺仓；whoami 曾被误登记为 fork，已更正 |
 | 剩余 | yuexi | 根平铺未 cmd 化（见上「仍存的不一致」） |
 | 豁免 | ntfy、healthchecks、GoldPrice、ntfyx | fork/上游跟踪，不动 |
-| 明确不做 | 全部 | module path 统一改名（独立后续 PR，按仓库逐个）；web/embed.go 变体回改；新增 check 门禁（规范稳定后评估） |
+| 明确不做 | 全部 | module path 统一改名（独立后续 PR，按仓库逐个）；web/embed.go 变体回改 |
+| 已落地的检查 | .github | `scripts/check-embed.py`：前端交付形态（声称↔实现、stage→embed 位、.gitkeep、Docker COPY、例外登记），2026-12-06 起接入本文明细与 README 契约表 |
 
 ---
 
@@ -251,6 +253,7 @@ cd /Users/yufei/Git/.github
 python3 scripts/check-repo-baseline.py          # 前端三件套位置（REPOS 的 web 值）
 python3 scripts/check-docker.py                 # .dockerignore 不得排除 COPY 源
 python3 scripts/check-reusable-inputs.py        # CI input 名契约
+python3 scripts/check-embed.py                  # 前端交付形态（内嵌 / 登记例外 / 文档声称）
 
 # 人工清单（每个迁完的仓库过一遍）
 # - [ ] go.mod 在仓库根，main 在 cmd/<app>/，无第二个 main 包
@@ -258,4 +261,5 @@ python3 scripts/check-reusable-inputs.py        # CI input 名契约
 # - [ ] embed 位在 internal/web/dist，.gitkeep 占位已提交
 # - [ ] Dockerfile/compose/.dockerignore 在根；降权走公共基镜（无需自带 entrypoint）
 # - [ ] README/AGENTS.md 无旧路径残留（grep -rn 'server/\|frontend/\|site/' 排除历史快照目录）
+# - [ ] AGENTS/README 对「单文件 / embed」的表述与 check-embed.py 结论一致
 ```

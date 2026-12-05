@@ -123,20 +123,33 @@ Vite 8 构建与 `pnpm run check` 全绿 —— 即「12 会改 lock 格式」�
 > `directory`、check-repo-baseline 的 `REPOS` 三处重复维护同一份事实，且 internal/web
 > 混居型（feixi）已违反「web/ 是前端工程」的心智模型。
 
-各仓库当前的产物位置如下，**迁移批次与目标形态见 project-structure.md 第三节**：
+各仓库当前的产物位置如下（**目标形态与迁移批次见 [project-structure.md](project-structure.md)**；
+交付形态由 `scripts/check-embed.py` 校验）：
 
-| 仓库 | 前端目录 | 产物落到 |
-|---|---|---|
-| shenshi | `web` | `web/dist` → `internal/web/dist`（内嵌进二进制；2026-10-16 随模块回根从 `server/dist` 迁来） |
-| qiansi | `web` | `web/dist` → 镜像 `/app/web/dist`（运行时读取，不 embed） |
-| mujian | `frontend` | `frontend/dist` → `backend/dist` |
-| huozhi | `frontend` | 同上 |
-| diarum | `site` | `site/build` |
-| bili-history | `frontend` | `frontend/.output/public`（Nuxt） |
-| ntfy | `web` | `web/build` → `server/site`（含 `index.html → app.html` 改名） |
+| 仓库 | 前端目录 | 产物落到 | 交付形态 |
+|---|---|---|---|
+| shenshi / feixi / guanfu / huozhi / youlv | `web` | `web/dist` → `internal/web/dist` | 内嵌 |
+| qiansi | `web` | `web/dist` → `internal/web/dist` | 内嵌（2026-12-06 自运行时读盘迁入） |
+| qingye | `web` | `web/build` → `internal/web/dist` | 内嵌（2026-12-06 同上；产物目录是 `build` 不是 `dist`） |
+| mujian | `web` | `web/dist` → `internal/web/dist` **+ 根 `dist/`** | 内嵌 + 根 dist 双写（Dockerfile `COPY dist`，已登记） |
+| diarum | `web` | `web/build` → `internal/static/build` | 内嵌（embed 位变体，已登记） |
+| bili-history | `web` | `web/.output/public` → `internal/web/dist` | 内嵌（Nuxt generate） |
+| chaxin | `web` | `web/build.sh` → `internal/web/dist` | 内嵌（无 npm，shell stage） |
+| siwu | `web` | `scripts/build.sh --stage-only` → `internal/web/dist` | 内嵌 |
+| ntfy | `web` | `web/build` → `server/site`（`index.html → app.html`） | 内嵌（fork，embed 位在 `server/`） |
+| tuqie / zhichang | `web` | 构建输出由 `web/embed.go` 直读 | 内嵌（免 stage，已登记） |
+| qbhive | `web/static` | 无构建链；Dockerfile `COPY web/static` | **磁盘交付（已登记例外）** |
 
 **Nuxt / SvelteKit 的产物目录与 Vite 不同**，这也是 `web-build-command` 存在的原因
 （bili-history 是 `pnpm run generate`）——别假设都是 `pnpm run build && dist/`。
+
+### 交付形态不变量（`check-embed.py`）
+
+1. **声称 ↔ 实现**：`AGENTS.md`/`README` 写「单文件 / go:embed / 内嵌」的仓，代码里必须有前端 `//go:embed`；反向（写了 embed 却在文档里说「运行时读取、不 embed」）同样判红。
+2. **stage 目标**：有 `frontend-stage-command` 的内嵌型仓，拷贝目标必须是 embed 位（`internal/web/dist` 等），除非 stage 走已登记的脚本（`web/build.sh`、`scripts/build.sh`）。
+3. **占位**：基于目录 stage 的 embed 位必须有 `.gitkeep`，否则新克隆 `go test` 直接编译失败。
+4. **Docker**：内嵌型 Dockerfile 不得 `COPY` 前端产物到运行时目录；mujian 的根 `dist/` 双写须在 `project-structure.md` 登记理由。
+5. **例外显式**：磁盘交付（qbhive）或免 stage（`web/embed.go` 变体）必须登记，不接受静默偏离。
 
 ---
 
@@ -200,4 +213,5 @@ CI 侧用 `web-build-command: pnpm run check && pnpm run build`（qingye 就是�
 
 ```bash
 python3 scripts/check-repo-baseline.py          # 「前端三件套」列
+python3 scripts/check-embed.py                  # 交付形态（内嵌 / 登记例外 / 文档声称）
 ```

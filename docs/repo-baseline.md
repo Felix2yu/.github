@@ -21,6 +21,7 @@
 | 前端三件套 | `.nvmrc` | 仓库根 | CI 无版本来源，直接失败而非兜底 |
 | 前端三件套 | `packageManager` | `pnpm@<版本>`，写在**前端目录**的 `package.json` | 同上 |
 | 前端三件套 | `pnpm-lock.yaml` | 与 `package.json` 同级 | `--frozen-lockfile` 直接失败 |
+| 前端交付 | 内嵌 / 登记例外 | Go+Node 前端仓：`//go:embed` 与 `frontend-stage-command` 目标一致；文档声称「单文件」须与实现一致；磁盘交付/双写/免 stage 须登记（见 [frontend.md](frontend.md) 交付形态不变量、[project-structure.md](project-structure.md) 例外表） | AGENTS 写单文件、实现却运行时读盘——发版才发现；新克隆缺 `.gitkeep` 直接编译失败 |
 | 忽略规则 | `.gitignore` | 覆盖 `node_modules`、`dist`/`build`、Go 产物 | 把依赖和产物提交进仓库 |
 | 忽略规则 | `.gitignore` 的基线块 | 见[第六节](#六忽略规则ai-agent-目录编辑器状态与系统垃圾文件) | 会话记忆、编辑器状态与密钥混进版本库 |
 | 忽略规则 | 产物不入库 | 无 tracked `coverage.out`、`package-lock.json`、`yarn.lock` | 构建产物与 npm 残留污染 diff |
@@ -286,4 +287,5 @@ README / LICENSE 沿用上游即可，不参与本仓群契约。脚本默认跳
 python3 scripts/check-repo-baseline.py            # 全部自研仓库
 python3 scripts/check-repo-baseline.py shenshi    # 单个仓库
 python3 scripts/check-repo-baseline.py --all      # 含 fork
+python3 scripts/check-embed.py                    # 前端交付形态（内嵌 / 例外 / 文档声称）
 ```

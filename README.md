@@ -44,6 +44,7 @@ Felix2yu/.github/
     ├── check-docker.py            容器镜像自检（本地跑）
     ├── check-repo-baseline.py     仓库基线自检（本地跑）
     ├── check-repo-hygiene.py      仓库卫生自检（Agent 目录 / 产物 / build.sh / 格式）
+    ├── check-embed.py             前端交付形态自检（内嵌 / 登记例外 / 文档声称）
     ├── sync-format-baseline.py    把 templates/ 分发到各仓（--check 只比对）
     └── check-cpu-baseline.py      CPU 指令集自检（本地跑；产物扫描需 objdump）
 ```
@@ -493,7 +494,8 @@ PWA 之外还有七类东西同样是「跨仓库契约」——放进任何一�
 | 构建脚本 | [`docs/build-script.md`](docs/build-script.md) | `python3 scripts/check-repo-hygiene.py`（build.sh 列） | 每仓一套方言，换台机器或过三个月就得重读一遍 |
 | 命令入口 | [`docs/makefile.md`](docs/makefile.md) | `python3 scripts/check-repo-hygiene.py`（Make 列） | 同上一行：`make build` 在 A 仓能用、B 仓不存在 |
 | 格式基线 | [`docs/code-style.md`](docs/code-style.md) | `python3 scripts/check-repo-hygiene.py`（格式列）+ `scripts/sync-format-baseline.py --check` | 缩进与换行靠自觉；CRLF 进仓库后脚本报 `bad interpreter`、`go:embed` 哈希漂移；Go 侧一行 lint 都没有 |
-| 项目结构 | [`docs/project-structure.md`](docs/project-structure.md) | 人工清单（该文第五节） | 目录名分裂使 CI 输入、dependabot directory、REPOS 三处重复维护同一份事实 |
+| 项目结构 | [`docs/project-structure.md`](docs/project-structure.md) | `python3 scripts/check-embed.py` + 该文第五节人工清单 | 目录名分裂使 CI 输入、dependabot directory、REPOS 三处重复维护同一份事实 |
+| 前端交付形态 | [`docs/frontend.md`](docs/frontend.md) 第四节 | `python3 scripts/check-embed.py` | AGENTS 写「单文件」、实现却运行时读盘；stage 拷错目录导致 embed 空壳；缺 `.gitkeep` 新克隆编译失败 |
 | 依赖更新 | [`docs/dependabot.md`](docs/dependabot.md) | 同上「依赖更新」列 | 每周十几个 PR，最后没人看；CVE 半年无人知 |
 | 前端工具链 | [`docs/frontend.md`](docs/frontend.md) | 同上「前端三件套」列 | CI 猜 Node 版本；`overrides` 在 pnpm 下空转 |
 | 发布 | [`docs/release.md`](docs/release.md) | —（人工核对） | 二进制里写着 `dev`；容器里 `GLIBC_2.43 not found` |
@@ -508,10 +510,11 @@ python3 scripts/check-pwa.py                 # PWA 契约
 python3 scripts/check-docker.py              # 容器契约
 python3 scripts/check-repo-baseline.py       # 仓库基线
 python3 scripts/check-repo-hygiene.py        # 仓库卫生（Agent 目录 / 产物入库 / build.sh）
+python3 scripts/check-embed.py               # 前端交付形态（内嵌 / 例外 / 文档声称）
 python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 ```
 
-七个脚本都遵循两条约定：
+八个脚本都遵循两条约定：
 
 1. **零/可选依赖**。只有 `check-reusable-inputs.py` 需要 `pyyaml`（它要解析 YAML），
    `check-pwa.py` 的 Pillow 是可选的（缺了只跳过位图深度校验），
