@@ -205,12 +205,16 @@ jobs:
           PYTHON: ${{ inputs.docs-python }}
         run: ${{ inputs.docs-command }}
 
+      # shell: bash 必须写死：Windows runner 默认 pwsh，而本仓群的
+      # frontend-stage-command 全是 bash 语法（rm -rf / cp -r / mv）。
       - name: Stage frontend assets
         if: inputs.frontend-stage-command != ''
+        shell: bash
         run: ${{ inputs.frontend-stage-command }}
 
       - name: Pre-build
         if: inputs.pre-build-command != ''
+        shell: bash
         run: ${{ inputs.pre-build-command }}
 
       - name: Cross-compile with version injection
@@ -236,6 +240,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          # 单 job 单 artifact，publish 用 pattern: dist* + merge-multiple 下载
           name: dist
           path: dist/*
           retention-days: 7
@@ -351,8 +356,10 @@ jobs:
           PYTHON: ${{ inputs.docs-python }}
         run: ${{ inputs.docs-command }}
 
+      # 同 binaries-cross：Windows 默认 pwsh，bash 语法的 stage 命令必须显式 shell: bash。
       - name: Stage frontend assets
         if: inputs.frontend-stage-command != ''
+        shell: bash
         run: ${{ inputs.frontend-stage-command }}
 
       # ntfy：darwin/windows 走 CGO_ENABLED=0 + noserver（纯客户端），
@@ -470,9 +477,12 @@ jobs:
           fi
           echo "✓ $bin 无 INTERP 段"
 
+      # 每平台独立 artifact 名：同名 dist 在 matrix 并行上传时会变成多个
+      # 同名 artifact，download-artifact 按 name 只取得到其中一个（ntfy 曾
+      # 只发出 darwin-arm64 一个包）。pattern + merge-multiple 才能收齐。
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
+          name: dist-${{ matrix.goos }}-${{ matrix.goarch }}
           path: dist/*
           retention-days: 7
 
@@ -486,14 +496,24 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          # cross 上传名为 dist；matrix 为 dist-<goos>-<goarch>。两者互斥，
+          # 但统一用 pattern 收齐，matrix 多平台才能合并进同一目录。
+          pattern: dist*
+          merge-multiple: true
           path: dist
           # upload 用 v7，无 digest 元数据，v8 的默认校验会误报
           digest-mismatch: warn
 
       - name: Checksums
         working-directory: dist
-        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        # 只哈希普通文件：qiansi/mujian 会把前端目录 stage 进 dist/，
+        # sha256sum * 撞上目录直接 exit 1。maxdepth 1 = 只要顶层产物
+        # （二进制 + extra-files 如 web-dist.zip），与 softprops 的
+        # dist/* 上传范围一致（其内部同样 statSync 过滤目录）。
+        run: |
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 \
+            | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v3
         with:
