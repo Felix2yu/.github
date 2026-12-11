@@ -36,3 +36,5 @@ youlv
 # 2026-10-28 补登记：siwu 的 Dockerfile 第 1 行就是 FROM ghcr.io/felix2yu/base:alpine-3.24，
 # 却从未出现在原硬编码矩阵里 —— 基镜更新时它只能靠自身的每周 schedule 兜底。
 siwu
+# 2026-12-11 新接入：FROM ghcr.io/felix2yu/base:alpine-3.24。
+chuanyan
