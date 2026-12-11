@@ -56,8 +56,9 @@ REPOS: dict[str, dict] = {
     # stage 走脚本，目标仍是 embed 位
     "chaxin": dict(mode="embed", embed_path="internal/web/dist", stage_via="web/build.sh"),
     "siwu": dict(mode="embed", embed_path="internal/web/dist", stage_via="scripts/build.sh"),
-    # 传言的 stage 同样只在 scripts/build.sh 里（--stage-only 供 CI 调用）
-    "chuanyan": dict(mode="embed", embed_path="internal/web/dist", stage_via="scripts/build.sh"),
+    # 传言的 embed 位在 internal/static/dist（static.go 的 //go:embed all:dist），
+    # stage 只在 scripts/build.sh 里（--stage-only 供 CI 调用）。
+    "chuanyan": dict(mode="embed", embed_path="internal/static/dist", stage_via="scripts/build.sh"),
     # web/embed.go 直读构建输出，免 stage
     "tuqie": dict(mode="embed", embed_path="web/dist", stage_exempt="web/embed.go 直读构建输出（已登记变体）"),
     "zhichang": dict(mode="embed", embed_path="web/build", stage_exempt="web/embed.go 直读构建输出（已登记变体）"),
