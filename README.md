@@ -21,7 +21,7 @@ Felix2yu/.github/
 │   ├── backup.md              SQLite 备份契约（应用自导出 / BACKUP_SQLITE_* / exec 身份）
 │   ├── repo-baseline.md       仓库基线（README / LICENSE / CI / 三件套 / 忽略规则）
 │   ├── dependabot.md          依赖更新配置与合并策略
-│   ├── frontend.md            前端工具链契约（Node / pnpm / 产物位置）
+│   ├── frontend.md            前端契约：工具链 / 产物位置 / HTTP 与组件交互预设（Confirm/Modal/Toast/Banner）
 │   ├── project-structure.md   项目结构（目录树 / 职责 / 差异矩阵 / 迁移 SOP）
 │   ├── release.md             发布规范（版本注入 / tag / CHANGELOG）
 │   ├── build-script.md        构建脚本（build.sh 骨架 / 工具链解析 / 产物内嵌）
@@ -35,6 +35,7 @@ Felix2yu/.github/
 ├── preset/
 │   └── dependabot.yml         组织统一的依赖更新配置模板（整份覆盖，别手改副本）
 ├── pwa-preset/                PWA 预设：图标生成器、head 片段、manifest / SW 模板
+├── web-presets/               前端预设：HTTP 客户端、Tailwind v4 token、React/Svelte 组件参考集（Confirm/Modal/Toast/Banner）
 ├── docker/
 │   └── base/                  公共运行时基镜（alpine / debian 两版 + 通用降权入口）
 └── scripts/
@@ -46,6 +47,7 @@ Felix2yu/.github/
     ├── check-repo-hygiene.py      仓库卫生自检（Agent 目录 / 产物 / build.sh / 格式）
     ├── check-embed.py             前端交付形态自检（内嵌 / 登记例外 / 文档声称）
     ├── sync-format-baseline.py    把 templates/ 分发到各仓（--check 只比对）
+    ├── sync-web-preset.py         分发 HTTP 客户端副本并校验组件参考集在位（--check 只比对）
     └── check-cpu-baseline.py      CPU 指令集自检（本地跑；产物扫描需 objdump）
 ```
 
@@ -418,6 +420,7 @@ Node 同样拉平到一个版本：8 个前端仓库的仓库根 `.nvmrc` 现在
 | zhichang | `.` | `./cmd/zhichangd` | `zhichangd` | `ghcr.io/felix2yu/zhichang` | `web` | off | `web-build-command: pnpm run check && pnpm run build`；**不需要** `frontend-stage-command`（`web/embed.go` 的 `//go:embed all:build` 直读 `web/build`）；`test-packages: ./internal/...`（入口带 embed，`./...` 在前端未构建时会报 no matching files） |
 | siwu | `.` | `./cmd/siwu` | `siwu` | `ghcr.io/felix2yu/siwu` | `web` | off | `web-build-command: pnpm run check && pnpm run build`；`frontend-stage-command: bash scripts/build.sh --stage-only`（同步逻辑只存在于 build.sh，不写第二份 `cp`）；`test-packages: ./internal/...`（`cmd/siwu` 带 `//go:embed`，前端未构建时 `./...` 报 no matching files）；`packageManager` 为 **pnpm@12.14.0**（见上节 canary 说明） |
 | chuanyan | `.` | `./cmd/chuanyan` | `chuanyan` | `ghcr.io/felix2yu/chuanyan` | `web` | off | `frontend-stage-command: bash scripts/build.sh --stage-only`（embed 位 `internal/static/dist`）；`test-flags: -race -covermode=atomic`；`BACKUP_SQLITE_CMD=/app/chuanyan backup` + `BACKUP_SQLITE_EXT=zip`（备份产物是「数据库 + 附件」的 zip，按 zip 魔数校验）；release 用 `version-var: github.com/Felix2yu/chuanyan/internal/buildinfo.Version` + `extra-version-vars` 注入 Commit/BuildTime |
+| fengyue | `.` | `./cmd/fengyue` | `fengyue` | `ghcr.io/felix2yu/fengyue` | `web` | off | `web-build-command: pnpm run check && pnpm run build`；`web-lint-command: pnpm run lint`；`web-test-command: ''`（无前端测试）；`frontend-stage-command: mkdir -p internal/web/dist && cp -R web/dist/. internal/web/dist/`（go:embed 位 `internal/web/dist`，仅 `.gitkeep` 入库）；test 与 image 两个 reusable job 的构建/stage 参数对齐；CI 已接 `repository_dispatch(base-image-updated)` 与每周一 03:00 `schedule` 兜底（`0 3 * * 1`） |
 | whoami | `.` | `./cmd/whoami` | `whoami` | `ghcr.io/felix2yu/whoami` | — | off | `test-flags: -race -covermode=atomic`；无 compose（单容器 + 装配式 Dockerfile，已登记变体）；Go 模板型 |
 | yuexi | `.` | `.` | `yuexi` | `ghcr.io/felix2yu/yuexi` | — | off | `test-flags: -race -covermode=atomic` |
 | chaxin | `.` | `./cmd/server` | `chaxin` | `ghcr.io/felix2yu/chaxin` | — | off | 前端非 npm：`frontend-stage-command: sh web/build.sh` |
@@ -498,7 +501,7 @@ PWA 之外还有七类东西同样是「跨仓库契约」——放进任何一�
 | 项目结构 | [`docs/project-structure.md`](docs/project-structure.md) | `python3 scripts/check-embed.py` + 该文第五节人工清单 | 目录名分裂使 CI 输入、dependabot directory、REPOS 三处重复维护同一份事实 |
 | 前端交付形态 | [`docs/frontend.md`](docs/frontend.md) 第四节 | `python3 scripts/check-embed.py` | AGENTS 写「单文件」、实现却运行时读盘；stage 拷错目录导致 embed 空壳；缺 `.gitkeep` 新克隆编译失败 |
 | 依赖更新 | [`docs/dependabot.md`](docs/dependabot.md) | 同上「依赖更新」列 | 每周十几个 PR，最后没人看；CVE 半年无人知 |
-| 前端工具链 | [`docs/frontend.md`](docs/frontend.md) | 同上「前端三件套」列 | CI 猜 Node 版本；`overrides` 在 pnpm 下空转 |
+| 前端工具链 | [`docs/frontend.md`](docs/frontend.md) | 同上「前端基线」列（三件套 + eslint/prettier 接线） | CI 猜 Node 版本；`overrides` 在 pnpm 下空转；格式与静态检查靠自觉 |
 | 发布 | [`docs/release.md`](docs/release.md) | —（人工核对） | 二进制里写着 `dev`；容器里 `GLIBC_2.43 not found` |
 | CPU 指令集 | [`docs/cpu-baseline.md`](docs/cpu-baseline.md) | `python3 scripts/check-cpu-baseline.py` | 产物在老 CPU 上启动即 SIGILL（构建与测试全程绿灯） |
 

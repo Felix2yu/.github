@@ -1,0 +1,81 @@
+/*
+ * web-presets/tailwind-theme.css —— Tailwind v4 语义 token 参考片段（前端治理 · 批次 2）
+ *
+ * 定位：给新仓 / 需要收敛配色的仓复制起步的「词汇表」，不是强制皮肤，也不参与逐字节同步。
+ * feixi 与 guanfu 已有成熟 token 体系（feixi：@theme 静态变量 + .dark 覆盖；
+ * guanfu：--gf-* 原始变量 + @theme inline 映射，还带字号缩放），二者保持原样、不要回填。
+ *
+ * 两种深浅色写法：
+ * 1. 本片段：@theme 直接声明 token，.dark 里覆盖同名 CSS 变量（feixi 方式，简单直接）；
+ * 2. 变量分层：:root / .dark 定义 --xxx 原始变量，再用 `@theme inline { --color-*: var(--xxx) }`
+ *    映射（guanfu 方式，运行时可被 JS / 设置页直接改写，例如 --gf-text-scale 字号系数）。
+ *
+ * 复制后按产品品牌改色值，并保证状态文字色在白底/深底上的对比度（参考 feixi 的 *-ink 分层）。
+ */
+
+@import 'tailwindcss';
+
+/* 手动 .dark 切换必须显式声明：否则 v4 的 dark: 变体只认系统 prefers-color-scheme。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* 表面 / 边框 / 正文：一套中性灰阶，浅色为默认值 */
+  --color-canvas: #f6f7f9; /* 页面底色 */
+  --color-surface: #ffffff; /* 卡片 / 弹层 */
+  --color-surface-2: #f1f3f5; /* 次级表面、hover 态 */
+  --color-line: #e4e7eb; /* 常规边框 */
+  --color-ink: #1f2933; /* 主正文 */
+  --color-ink-soft: #5b6672; /* 次要正文 / 说明文字 */
+  --color-accent: #1f2933; /* 主按钮底、选中态 */
+  --color-accent-ink: #ffffff; /* 主按钮字 */
+
+  /* 状态色：*-soft 用于圆点/徽章等非文字元素；文字请用加深的 *-ink 值保证白底对比度 */
+  --color-success-soft: #4caf50;
+  --color-success: #2e7d32;
+  --color-warning-soft: #fe7d37;
+  --color-warning: #b45309;
+  --color-danger-soft: #e05d44;
+  --color-danger: #b42318;
+
+  /* 形状 token：组件圆角统一引用，避免每页各写数值 */
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+/* 深色：只覆盖会随主题变化的变量；圆角等静态 token 不用重复。 */
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #12161c;
+  --color-surface: #171c23;
+  --color-surface-2: #1d232c;
+  --color-line: #2a323d;
+  --color-ink: #e6eaf0;
+  --color-ink-soft: #97a1ad;
+  --color-accent: #e6eaf0;
+  --color-accent-ink: #12161c;
+
+  --color-success-soft: #4caf50;
+  --color-success: #4caf50;
+  --color-warning-soft: #fe7d37;
+  --color-warning: #fe7d37;
+  --color-danger-soft: #e05d44;
+  --color-danger: #e05d44;
+}
+
+/* 可访问性基线（两试点仓都已有等价规则，新仓建议带上）：
+   键盘焦点始终可见；尊重系统「减弱动态效果」设置。 */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
