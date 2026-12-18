@@ -86,6 +86,7 @@ entrypoint 本身还有五种位置、两种命名。这些分裂**不会让任�
 | 根 `dist/` 双写暂存 | mujian | **内嵌 + 根 `dist/` 并存**：Dockerfile `COPY dist` 供镜像静态目录，embed 位同步供单文件二进制。qiansi、qingye 已于 2026-12-06 改为纯 embed，不再属于本例外 |
 | 磁盘交付（不 embed） | qbhive | `web/static` 手写静态、无 npm 构建链；Dockerfile `COPY web/static`，运行时读盘。与「单文件」类 AGENTS 声称互斥，`check-embed.py` 按登记放行 |
 | 无 compose | diarum、yuexi、bili-dl、whoami | compose 是「可选」节点，单容器部署不强制 |
+| Tailwind v3 CLI（无 `package.json`） | yuexi | Go 模板项目刻意不引入 Node 链：`tailwind.config.js` + `tailwind.in.css` 经 `npx tailwindcss` 生成并提交 `internal/handler/static/tailwind.css`（命令写在配置文件头注释）。不随 Node 前端群升 Tailwind v4；模板 class 变更后按注释重新生成产物即可 |
 
 ### Makefile 与 scripts/build.sh 的分工
 
@@ -134,6 +135,7 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 |---|---|---|---|---|
 | shenshi | 根 + `cmd/shenshi` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 第 1 批 |
 | feixi | 根 + `cmd/feixi` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 第 1 批 |
+| fengyue | 根 + `cmd/fengyue` | web/·Vite/React（embed 位 `internal/web/dist`；2026-12-17 补注册入册，CI 已接 check/lint/build） | 公共基镜 + `CMD`（只 COPY `bin/fengyue`） | ✓ 补注册 |
 | qingye | 根 + `cmd/qingye` | web/·SvelteKit（embed 位 `internal/web/dist`；2026-12-06 自根 `dist/`+`WEB_DIR` 迁入） | 公共基镜 + `CMD`（两数据目录） | ✓ 第 3 批 + embed 迁移 |
 | mujian | 根 + `cmd/mujian` | web/·SvelteKit（embed 位 `internal/web/dist` + 根 `dist/` 双写，已登记） | 公共基镜（debian）+ `CMD` | ✓ 第 3 批 |
 | huozhi | 根 + `cmd/huozhi-server` | web/·SvelteKit | 保留 entrypoint（生成 JWT）→ 调基镜 | ✓ 第 2 批 |
@@ -159,6 +161,10 @@ Go 布局 根+cmd+internal×15 / 平铺×3（yuexi、bili-dl、docker-db-auto-ba
 Python backend×1 / 上游×1；compose 后缀 **.yaml 已清零**；降权已全部收口到公共基镜
 （15 个 alpine 服务 + mujian 走 debian 版；huozhi 另保留生成 JWT 的 entrypoint）；
 缺 .dockerignore 仅剩 bili-dl（CLI 型、无 Dockerfile，不适用）。
+
+> 2026-12-17 补注册说明：`fengyue` 已补入上表与 baseline/embed/docker/cpu 四个脚本注册表；
+> 更早建立的 `siwu`/`youlv`/`chuanyan` 也已在脚本注册表中但本表未补行，上一段统计口径
+> 仍停在 2026-12-06（web×14），这四仓的完整行与计数留待下一次文档同步统一刷新。
 
 **原始分歧（迁移前）**：前端命名 web×9 / frontend×4 / site×1 / internal/web×1 / 无×7；
 Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1；compose .yml×15 /
@@ -250,7 +256,7 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 ```bash
 # 既有脚本已经能抓到的部分
 cd /Users/yufei/Git/.github
-python3 scripts/check-repo-baseline.py          # 前端三件套位置（REPOS 的 web 值）
+python3 scripts/check-repo-baseline.py          # 前端基线（三件套 + eslint/prettier 接线，REPOS 的 web 值）
 python3 scripts/check-docker.py                 # .dockerignore 不得排除 COPY 源
 python3 scripts/check-reusable-inputs.py        # CI input 名契约
 python3 scripts/check-embed.py                  # 前端交付形态（内嵌 / 登记例外 / 文档声称）

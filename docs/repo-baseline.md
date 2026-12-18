@@ -21,6 +21,7 @@
 | 前端三件套 | `.nvmrc` | 仓库根 | CI 无版本来源，直接失败而非兜底 |
 | 前端三件套 | `packageManager` | `pnpm@<版本>`，写在**前端目录**的 `package.json` | 同上 |
 | 前端三件套 | `pnpm-lock.yaml` | 与 `package.json` 同级 | `--frozen-lockfile` 直接失败 |
+| 前端 lint 基线 | `eslint.config.js`（flat）+ Prettier 配置（`prettier.config.js` / `.prettierrc*` / `package.json` 的 `"prettier"` 键）+ `lint`/`format` 脚本 | 均在前端目录；规则基线与脚本约定见 [frontend.md](frontend.md) 第六节；`check-repo-baseline.py` 对缺失项判 NG | 格式与静态检查靠自觉，存量问题随迭代持续累积 |
 | 前端交付 | 内嵌 / 登记例外 | Go+Node 前端仓：`//go:embed` 与 `frontend-stage-command` 目标一致；文档声称「单文件」须与实现一致；磁盘交付/双写/免 stage 须登记（见 [frontend.md](frontend.md) 交付形态不变量、[project-structure.md](project-structure.md) 例外表） | AGENTS 写单文件、实现却运行时读盘——发版才发现；新克隆缺 `.gitkeep` 直接编译失败 |
 | 忽略规则 | `.gitignore` | 覆盖 `node_modules`、`dist`/`build`、Go 产物 | 把依赖和产物提交进仓库 |
 | 忽略规则 | `.gitignore` 的基线块 | 见[第六节](#六忽略规则ai-agent-目录编辑器状态与系统垃圾文件) | 会话记忆、编辑器状态与密钥混进版本库 |
@@ -111,6 +112,18 @@ workflow，以及有没有写 `@main`。
 
 另外：`package-lock.json` / `yarn.lock` / `bun.lockb` **不要留在仓库里**。
 它们会让包管理器识别产生歧义，历史上已经因此把 CI 猜错过一次。
+
+### lint 与格式化基线
+
+三件套保证「能装、能构建」，lint 基线保证「风格与正确性有统一出口」：每个走 npm 的
+前端工程都要有 flat `eslint.config.js`、Prettier 配置（独立 `prettier.config.js` /
+`.prettierrc*`，或 `package.json` 的 `"prettier"` 键——都是 Prettier 官方解析位置），以及
+`"lint": "prettier --check . && eslint ."` 与 `"format": "prettier --write ."` 两个脚本，
+规则口径见 [frontend.md 第六节](frontend.md#六lint-与格式化)。自检脚本会核对四个要件是否存在并接线（只判存在与接线，不判配置内容/风格数值）；
+首次接入的仓库跑一次 `pnpm format` 产生的全量机械重排属于预期 diff（见该节「首次接入的 diff 会很大」）。
+
+ESLint 大版本不做一刀切：使用 `eslint-plugin-react` 的 React 仓受其 peer 上限约束停在
+ESLint 9（上游支持 10 后再统一），不使用该插件的仓库可以在 10 线上。
 
 ---
 

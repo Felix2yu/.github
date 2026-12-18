@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import subprocess
@@ -51,6 +52,8 @@ REPOS: dict[str, dict] = {
     "siwu": dict(lang="go", web="web"),
     "youlv": dict(lang="go", web="web"),
     "chuanyan": dict(lang="go", web="web"),
+    # 2026-12-17 补注册：该仓 2026-12 已在活跃维护（Go + React/Vite），此前漏入治理册
+    "fengyue": dict(lang="go", web="web"),
     "WebMonitor": dict(lang="python", web="frontend"),
     # 纯 Python：reusable-test.yml 的契约是「go-dir 留空则只跑 web-dir」，
     # 本仓既无 Go 也无前端，硬接只会得到一个什么都不做的绿灯。
@@ -253,6 +256,36 @@ def check_frontend(repo: str, cfg: dict) -> tuple[bool, list[str]] | None:
     for stray in ("package-lock.json", "yarn.lock", "bun.lockb"):
         if exists(repo, f"{web}/{stray}"):
             notes.append(f"存在多余的 {web}/{stray}（会让包管理器识别产生歧义）")
+
+    # lint 与格式化基线（契约见 docs/frontend.md 第六节）：flat eslint 配置、
+    # prettier 配置、package.json 里的 lint/format 脚本，缺一不可。
+    # 这里只校验「存在且接线正确」，不判 ESLint 大版本——React 群的
+    # eslint-plugin-react@7 peer 只到 eslint ^9.7，升 10 会直接崩，属已登记的
+    # 上游约束（见 frontend.md 第六节），不能靠自检脚本逼仓。
+    web_dir = WORKSPACE / repo / web
+    eslint_names = ("eslint.config.js", "eslint.config.mjs",
+                    "eslint.config.cjs", "eslint.config.ts")
+    if not any((web_dir / n).is_file() for n in eslint_names):
+        notes.append(f"缺 {web}/eslint.config.js（flat config，契约见 frontend.md 第六节）")
+    try:
+        pkg_json = json.loads(pkg) if pkg else {}
+    except json.JSONDecodeError:
+        pkg_json = {}
+        notes.append(f"{web}/package.json 不是合法 JSON，无法核对 lint/format 脚本")
+    # Prettier 官方 cosmiconfig 解析位置：独立配置文件，或 package.json 的 "prettier" 键
+    # （上游 fork ntfy 即此形态，printWidth 等风格差异不在自检判据内）。
+    prettier_names = ("prettier.config.js", "prettier.config.mjs", "prettier.config.cjs",
+                      "prettier.config.ts", ".prettierrc", ".prettierrc.json",
+                      ".prettierrc.js", ".prettierrc.cjs", ".prettierrc.mjs")
+    prettier_in_pkg = isinstance(pkg_json.get("prettier"), dict) and bool(pkg_json["prettier"])
+    if not any((web_dir / n).is_file() for n in prettier_names) and not prettier_in_pkg:
+        notes.append(f'缺 {web}/prettier.config.js（或 package.json 的 "prettier" 键，'
+                     "契约见 frontend.md 第六节）")
+    scripts = pkg_json.get("scripts") or {}
+    if "eslint" not in str(scripts.get("lint", "")):
+        notes.append(f'{web}/package.json 缺 scripts.lint（基线："prettier --check . && eslint ."）')
+    if "prettier" not in str(scripts.get("format", "")):
+        notes.append(f'{web}/package.json 缺 scripts.format（基线："prettier --write ."）')
     return (not notes), notes
 
 
@@ -317,7 +350,7 @@ def main() -> int:
     print("=" * 100)
     print("仓库基线自检（契约见 docs/repo-baseline.md）")
     print("=" * 100)
-    print(f"{'仓库':<24}{'文档':<8}{'依赖更新':<10}{'CI接入':<10}{'前端三件套':<12}{'忽略规则':<10}")
+    print(f"{'仓库':<24}{'文档':<8}{'依赖更新':<10}{'CI接入':<10}{'前端基线':<12}{'忽略规则':<10}")
     print("-" * 100)
 
     failed = 0

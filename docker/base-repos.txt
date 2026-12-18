@@ -38,3 +38,6 @@ youlv
 siwu
 # 2026-12-11 新接入：FROM ghcr.io/felix2yu/base:alpine-3.24。
 chuanyan
+# 2026-12-17 补登记：Dockerfile 第 1 行即 FROM ghcr.io/felix2yu/base:alpine-3.24
+# （前端已 embed，镜像只 COPY bin/fengyue）；入册 baseline/embed/docker/cpu 检查器时一并补登。
+fengyue

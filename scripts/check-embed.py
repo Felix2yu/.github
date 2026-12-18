@@ -44,6 +44,9 @@ REPOS: dict[str, dict] = {
     "huozhi": dict(mode="embed", embed_path="internal/web/dist"),
     "youlv": dict(mode="embed", embed_path="internal/web/dist"),
     "bili-history": dict(mode="embed", embed_path="internal/web/dist"),
+    # 2026-12-17 补注册：internal/web/embed.go 走 //go:embed all:dist，
+    # CI frontend-stage-command 把 web/dist 拷入 embed 位（与 feixi 同型）
+    "fengyue": dict(mode="embed", embed_path="internal/web/dist"),
     # 双写：embed + 根 dist 供 Dockerfile
     "mujian": dict(
         mode="embed",

@@ -71,6 +71,8 @@ REPOS: dict[str, dict] = {
     "siwu": dict(df=["Dockerfile"], compose="docker-compose.yml"),
     "youlv": dict(df=["Dockerfile"], compose="docker-compose.yml"),
     "chuanyan": dict(df=["Dockerfile"], compose="docker-compose.yml"),
+    # 2026-12-17 补注册：Dockerfile 只 COPY bin/fengyue（前端已 embed），compose 齐备
+    "fengyue": dict(df=["Dockerfile"], compose="docker-compose.yml"),
     # whoami 无 compose：单容器部署，装配式 Dockerfile 直起，属已登记变体
     "whoami": dict(df=["Dockerfile"], compose=None),
 }
@@ -81,7 +83,7 @@ REPOS.pop("yuexi-extra", None)  # 保持配置表干净：没有 Dockerfile 的�
 SQLITE_APPS = {
     "shenshi", "feixi", "chaxin", "guanfu", "liuxia", "yuexi",
     "qiansi", "mujian", "diarum", "huozhi", "bili-history", "siwu",
-    "youlv", "chuanyan",
+    "youlv", "chuanyan", "fengyue",
 }
 
 # 最后的 libc? 不需要 —— 只看最后一个 stage（运行时）的 FROM / USER
@@ -506,7 +508,7 @@ def main() -> int:
         cfg = REPOS[repo]
         base = WORKSPACE / repo
         if not base.is_dir():
-            rows.append((repo, "--", "--", "--", "--", "--", "--", ["工作区内不存在该目录"]))
+            rows.append((repo, "--", "--", "--", "--", "--", "--", "--", ["工作区内不存在该目录"]))
             continue
 
         texts = [(d, read(repo, d) or "") for d in cfg["df"]]

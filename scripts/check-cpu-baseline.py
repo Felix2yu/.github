@@ -93,6 +93,9 @@ REPOS: dict[str, dict] = {
     # 3523/496 为 2026-12-11 本机 linux/amd64 实测值（--build，INTERP 无），
     # 与 guanfu/bili-dl/youlv 同值 —— 只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
     "chuanyan": dict(go_dir=".", main_pkg="./cmd/chuanyan", cgo="off", baseline=(3523, 496)),
+    # 风月：modernc.org/sqlite 纯 Go 驱动，CGO_ENABLED=0，主包 ./cmd/fengyue。
+    # 3750/496 为 2026-12-17 本机 linux/amd64 实测值（--build，/usr/bin/objdump，INTERP 无）。
+    "fengyue": dict(go_dir=".", main_pkg="./cmd/fengyue", cgo="off", baseline=(3750, 496)),
     "tuqie": dict(
         go_dir=".", main_pkg="./cmd/tuqie", cgo="off", tags="-tags nodynamic",
         baseline=(6965, 823),
