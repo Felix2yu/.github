@@ -73,7 +73,7 @@ entrypoint 本身还有五种位置、两种命名。这些分裂**不会让任�
 | SvelteKit | guanfu、zhichang、mujian、huozhi、qingye、diarum | 有 | 同上（产物是 `web/build`，别假设 dist） | 同上 |
 | 纯静态 | qbhive（web/static）、chaxin（web/ 手搓） | 有（无 npm 三件套） | qbhive 无（运行时 COPY）；chaxin 有 | chaxin 保留 `web/build.sh`，CI 用 `frontend-stage-command: sh web/build.sh` |
 | Go 模板 | liuxia、yuexi、whoami | 无 | `static/`+`templates/`（根或 internal 内） | 无 Node 链、无 .nvmrc |
-| 无前端 CLI | bili-dl、docker-db-auto-backup | 无 | 无 | 仅 cmd/ + internal/ |
+| 无前端 CLI | liuying-engine、docker-db-auto-backup | 无 | 无 | 仅 cmd/ + internal/（liuying-engine 根平铺） |
 
 ### 已登记的允许变体
 
@@ -85,7 +85,7 @@ entrypoint 本身还有五种位置、两种命名。这些分裂**不会让任�
 | 根 `package.json` 工具包 | mujian | 只放测试工具依赖（happy-dom/playwright-core），不承担前端构建 |
 | 根 `dist/` 双写暂存 | mujian | **内嵌 + 根 `dist/` 并存**：Dockerfile `COPY dist` 供镜像静态目录，embed 位同步供单文件二进制。qiansi、qingye 已于 2026-12-06 改为纯 embed，不再属于本例外 |
 | 磁盘交付（不 embed） | qbhive | `web/static` 手写静态、无 npm 构建链；Dockerfile `COPY web/static`，运行时读盘。与「单文件」类 AGENTS 声称互斥，`check-embed.py` 按登记放行 |
-| 无 compose | diarum、yuexi、bili-dl、whoami | compose 是「可选」节点，单容器部署不强制 |
+| 无 compose | diarum、yuexi、liuying-engine、whoami | compose 是「可选」节点，单容器部署不强制 |
 | Tailwind v3 CLI（无 `package.json`） | yuexi | Go 模板项目刻意不引入 Node 链：`tailwind.config.js` + `tailwind.in.css` 经 `npx tailwindcss` 生成并提交 `internal/handler/static/tailwind.css`（命令写在配置文件头注释）。不随 Node 前端群升 Tailwind v4；模板 class 变更后按注释重新生成产物即可 |
 
 ### Makefile 与 scripts/build.sh 的分工
@@ -93,8 +93,8 @@ entrypoint 本身还有五种位置、两种命名。这些分裂**不会让任�
 `scripts/build.sh` 是**唯一构建实现**（工具链定位 → 前端构建 → 产物入 embed 位 →
 `go build ./cmd/<app>`，骨架与五条硬约定见 [build-script.md](build-script.md)）；
 Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录的 `build.sh` 已全部
-归位 `scripts/`（tuqie、whoami 于 2026-10-17 完成），仅剩 fork 仓 `GoldPrice`（Swift）
-与 `ntfyx` 的 `build-app.sh` 按上游跟踪不动。
+归位 `scripts/`（tuqie、whoami 于 2026-10-17 完成），仅剩 `ntfyx` 的 `build-app.sh`
+与 `Manping` 的 `scripts/` 按上游跟踪不动（两者 2026-12 P2 已补 Makefile 统一入口）。
 
 ---
 
@@ -149,31 +149,36 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 | qiansi | 根 + `cmd/server` | web/·Vite（embed 位 `internal/web/dist`；2026-12-06 自运行时 `QIANSI_WEB_DIR` 迁入，release 不再发 `web-dist.zip`） | 公共基镜 + `CMD`（只 COPY 二进制） | ✓ + embed 迁移 |
 | guanfu | 根 + `cmd/guanfu` | web/·SvelteKit | 公共基镜 + `CMD` | ✓（**仓内参照实现**） |
 | chaxin | 根 + `cmd/server` | web/·纯静态（build.sh 手搓） | 公共基镜 + `CMD` | ✓（npm=False 已登记） |
-| yuexi | 根平铺 | 无（Go 模板+tailwind CLI） | 公共基镜 + `CMD` | ✓ |
-| bili-dl | 根平铺 | 无 | 无 Dockerfile | ✓（CLI 型） |
+| siwu | 根 + `cmd/siwu` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 补注册 |
+| youlv | 根 + `cmd/youlv` | web/·Vite（embed 位 `internal/web/dist`） | 公共基镜 + `CMD` | ✓ 补注册 |
+| chuanyan | 根 + `cmd/chuanyan` | web/·Vite（embed 位 `internal/static/dist`） | 公共基镜 + `CMD` | ✓ 补注册 |
+| yuexi | 根 + `cmd/yuexi` | 无（Go 模板+tailwind CLI） | 公共基镜 + `CMD` | ✓ 2026-12 P2 cmd 化 |
+| liuying-engine | 根平铺（CLI） | 无 | 无 Dockerfile | ✓（CLI 型） |
 | docker-db-auto-backup | 根全平铺 | 无 | 根全套；root_exempt 已登记 | ✓ |
 | WebMonitor | Python backend/ | `frontend/`·Vite | Dockerfile.slim + frontend/Dockerfile + compose×2 | 部分豁免（自有镜像流程，go-dir 传空）；frontend→web 可选 |
-| ntfy | 上游平铺 | web/·上游 | 根（上游 Dockerfile） | ✖ fork 豁免 |
-| GoldPrice / ntfyx | Swift | 无 | 无 | ✖ fork 豁免 |
+| ntfy | 上游平铺（`main.go` 在根，`server/`·`web/` 随上游） | web/·上游 Vue | 根（上游 Dockerfile，P2 补基镜 pin/TZ/HEALTHCHECK） | ✓ 2026-12 P2 纳管（布局保留上游，见下） |
+| ntfyx / Manping | Swift 客户端（`Package.swift`） | 无 | 无 | ✓ 2026-12 P2 纳管（`NO_DOCKER` 豁免 docker 目标） |
+| GoldPrice | Swift | 无 | 无 | ✖ 仅登记（未 checkout） |
 
-**当前统计**：前端命名 web×14 / frontend×1（WebMonitor，待其批次）/ 无×7；
-Go 布局 根+cmd+internal×15 / 平铺×3（yuexi、bili-dl、docker-db-auto-backup）/
-Python backend×1 / 上游×1；compose 后缀 **.yaml 已清零**；降权已全部收口到公共基镜
-（15 个 alpine 服务 + mujian 走 debian 版；huozhi 另保留生成 JWT 的 entrypoint）；
-缺 .dockerignore 仅剩 bili-dl（CLI 型、无 Dockerfile，不适用）。
+**当前统计（2026-12 P2 刷新）**：Go 布局 根 + `cmd/`×20 / 平铺×2（liuying-engine、
+docker-db-auto-backup）+ 上游平铺×1（ntfy）；前端命名 web/×18（含 qbhive `web/static` 与
+ntfy 上游 `web/`）/ frontend×1（WebMonitor，待其批次）/ 无×5（liuxia、whoami、yuexi、
+liuying-engine、docker-db-auto-backup）/ Swift 客户端×3；compose 后缀 **.yaml 已清零**；
+降权已全部收口到公共基镜（alpine 3.24 系 + mujian 走 debian 版；huozhi 另保留生成 JWT
+的 entrypoint）；缺 .dockerignore 仅剩 liuying-engine（CLI 型、无 Dockerfile，不适用）。
 
 > 2026-12-17 补注册说明：`fengyue` 已补入上表与 baseline/embed/docker/cpu 四个脚本注册表；
-> 更早建立的 `siwu`/`youlv`/`chuanyan` 也已在脚本注册表中但本表未补行，上一段统计口径
-> 仍停在 2026-12-06（web×14），这四仓的完整行与计数留待下一次文档同步统一刷新。
+> `siwu`/`youlv`/`chuanyan` 已在 2026-12 P2 补齐行并刷新统计。
 
 **原始分歧（迁移前）**：前端命名 web×9 / frontend×4 / site×1 / internal/web×1 / 无×7；
 Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1；compose .yml×15 /
 .yaml×2；entrypoint 五种位置并存；缺 .dockerignore×4。
 
-> **仍存的不一致**：`yuexi` 是根平铺（`main.go` 在根、内部包在 `internal/`）且登记为 ✓，
-> 而同样「根平铺 + Go 模板」的 liuxia 在第 4 批已 cmd 化 —— 两者形态现在不一致。
-> 按本文第 1 节「cmd/ 为必需」与第 5 节人工清单「main 在 cmd/<app>/」，yuexi 实际未达标，
-> 待单独排期（另：`docker-db-auto-backup` 的根全平铺亦未 cmd 化，CLI 型暂按可接受处理）。
+> **fork 仓的布局例外**：`ntfy` 保留上游平铺（`main.go` 在根、`server/` 与 `web/` 随上游），
+> 不按第 1 节重排，以免每次合并上游都冲突；其仓库契约（`/healthz`、Go 1.27、Makefile
+> 七目标、卫生基线、dependabot labels、`AGENTS.md`）自 2026-12 P2 起已对齐。
+> `ntfyx`/`Manping` 为 Swift Package 标准布局，登记 `lang=swift`、`NO_DOCKER` 豁免 `docker` 目标。
+> `docker-db-auto-backup` 的根全平铺属 CLI 型，暂按可接受处理。
 
 ### 迁移批次路线图
 
@@ -184,8 +189,9 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 | 第 2 批 | diarum、huozhi、bili-history | site→web+cmd 化；backend/frontend 双迁；.yaml→.yml；补 .dockerignore；entrypoint→scripts/ |
 | 第 3 批 ✓ 2026-10-17 | mujian、qingye | mujian 双迁+CGO+根 package.json 登记+dev.sh；qingye server→根+cmd 化+Makefile npm→pnpm。另：qingye 是第二个必须改 import 的仓库（包平铺在 `server/` 而非 `server/internal/`，67 处） |
 | 第 4 批 ✓ 2026-10-17 | zhichang、qbhive、liuxia、whoami | deploy/ 回收；补 .dockerignore；compose 改名+entrypoint 移位；whoami 轻量收尾。liuxia 是本批唯一需 cmd 化的根平铺仓；whoami 曾被误登记为 fork，已更正 |
-| 剩余 | yuexi | 根平铺未 cmd 化（见上「仍存的不一致」） |
-| 豁免 | ntfy、healthchecks、GoldPrice、ntfyx | fork/上游跟踪，不动 |
+| 2026-12 P2 ✓ | yuexi、ntfy、ntfyx、Manping、liuying-engine | yuexi 根 `main.go` 等迁入 `cmd/yuexi`；ntfy 补 `/healthz` + Makefile 七目标 + 卫生基线 + Go 1.27 + dependabot labels；ntfyx/Manping 补 Makefile / 格式基线 / 卫生 / AGENTS.md；登记名 `bili-dl` 更正为 `liuying-engine` |
+| 剩余 | — | 已清零（2026-12 P2） |
+| 豁免 | healthchecks、GoldPrice | fork/上游跟踪，工作区未 checkout，仅登记 |
 | 明确不做 | 全部 | module path 统一改名（独立后续 PR，按仓库逐个）；web/embed.go 变体回改 |
 | 已落地的检查 | .github | `scripts/check-embed.py`：前端交付形态（声称↔实现、stage→embed 位、.gitkeep、Docker COPY、例外登记），2026-12-06 起接入本文明细与 README 契约表 |
 

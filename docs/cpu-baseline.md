@@ -47,7 +47,7 @@ Go 标准库自带大量 AVX2/AVX-512 汇编（`runtime.memmove`、
 
 | 仓库 | cgo | ymm | zmm | 来源 |
 |---|---|---|---|---|
-| bili-dl | off | 3523 | 496 | Go 标准库（门控） |
+| liuying-engine | off | 3523 | 496 | Go 标准库（门控） |
 | diarum | off | 3574 | 496 | Go 标准库（门控） |
 | qiansi / shenshi / liuxia / yuexi / chaxin | off | 4043 | 496 | Go 标准库（门控） |
 | siwu | off | 4043 | 496 | Go 标准库（门控）；modernc.org/sqlite + chromedp + apprise-go 均为纯 Go |

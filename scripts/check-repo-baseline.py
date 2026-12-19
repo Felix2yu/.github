@@ -45,7 +45,7 @@ REPOS: dict[str, dict] = {
     "liuxia": dict(lang="go"),
     "yuexi": dict(lang="go"),
     "tuqie": dict(lang="go", web="web"),
-    "bili-dl": dict(lang="go"),
+    "liuying-engine": dict(lang="go"),
     "docker-db-auto-backup": dict(lang="go"),
     "ntfy": dict(lang="go", web="web"),
     "zhichang": dict(lang="go", web="web"),
@@ -64,10 +64,20 @@ REPOS: dict[str, dict] = {
     ),
     # whoami 不是 fork（历史上被误登记为 fork=True，已按用户确认改为常规自研仓）
     "whoami": dict(lang="go"),
-    # fork / 第三方：README 与 LICENSE 沿用上游，不参与本仓群契约
+    # fork 跟踪上游：除 apprise 外（Swift 两个客户端 + Go 的 ntfy）也按本契约治理，
+    # ntfy 已在上面按常规 Go 仓登记；下面两个 Swift 仓无 Go/Web reusable 入口，走专用 xcode runner。
+    "ntfyx": dict(
+        lang="swift",
+        ci_exempt="SwiftUI 客户端（xcode-27 runner），无 Go/Web reusable 入口",
+    ),
+    "Manping": dict(
+        lang="swift",
+        ci_exempt="SwiftUI 客户端（xcode-27 runner），无 Go/Web reusable 入口",
+        format_keep=[".gitattributes"],
+    ),
+    # 仅存在于登记表、工作区未 checkout 的 fork / 第三方：README 与 LICENSE 沿用上游
     "healthchecks": dict(lang="python", fork=True),
     "GoldPrice": dict(lang="python", fork=True),
-    "ntfyx": dict(lang="go", fork=True),
 }
 
 DEPENDABOT_EXPECTED = {
@@ -314,7 +324,7 @@ def check_ignore(repo: str, cfg: dict) -> tuple[bool, list[str], list[str]]:
     """返回 (是否通过, 硬缺口, 软提示)。
 
     「有没有忽略 Go 产物」只给软提示：写 `bin/` 是一种做法，写具体产物名
-    （qbhive 的 `./bthive`、bili-dl 的 `bili-dl`）同样有效、还更精确。
+    （qbhive 的 `./bthive`、liuying-engine 的 `liuying-engine`）同样有效、还更精确。
     强制写成 `bin/` 是教条的，会逼人把本来正确的写法改掉。
     """
     text = read(repo, ".gitignore") or ""
@@ -331,7 +341,7 @@ def check_ignore(repo: str, cfg: dict) -> tuple[bool, list[str], list[str]]:
     if cfg["lang"] == "go" and not (_has_ignore_entry(text, "bin") or "*.exe" in text):
         has_bin = exists(repo, "Dockerfile") and bool(
             re.search(r"COPY\s+--chmod=\d+\s+bin/", read(repo, "Dockerfile") or ""))
-        soft.append("未见 bin/ 或 *.exe —— 若已写具体产物名（如 ./bili-dl）则无需改"
+        soft.append("未见 bin/ 或 *.exe —— 若已写具体产物名（如 ./liuying-engine）则无需改"
                     + ("；但 Dockerfile 会从 bin/ COPY，建议补上" if has_bin else ""))
     return (not notes), notes, soft
 

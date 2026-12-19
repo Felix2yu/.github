@@ -110,15 +110,12 @@ GO_FORMAT_FILE = ".golangci.yml"
 MAKE_TARGETS = ["build", "dev", "test", "lint", "fmt", "docker", "clean"]
 MAKE_TARGETS_NO_DOCKER = [t for t in MAKE_TARGETS if t != "docker"]
 # 本就没有 docker 目标的仓库：没有 Dockerfile，发布走 Release 二进制
-NO_DOCKER = {"bili-dl"}
+NO_DOCKER = {"liuying-engine", "ntfyx", "Manping"}
 
 # 已登记例外：理由写在这里，脚本打印成「已登记」而不是沉默跳过。
-EXEMPT: dict[str, str] = {
-    "ntfy": (
-        "上游跟踪 fork：完整卫生块不套用（每次 merge 上游都会冲突），"
-        "只加了最小必要规则 `.workbuddy/`；build.sh 与 codecov 按上游形态保留"
-    ),
-}
+# ntfy 已补齐卫生块（.gitignore 基线规则 + Makefile 七目标）并从例外移出；
+# 与上游共用的代码结构（无 build.sh、上游 workflow）保持上游形态。
+EXEMPT: dict[str, str] = {}
 
 
 def git(repo: pathlib.Path, *args: str) -> str:

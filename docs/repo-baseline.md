@@ -269,7 +269,8 @@ xcuserdata/
    多写几行成本为零，漏一行就得在下一次 review 里发现一个二进制 diff。
 5. **密钥 / 签名文件永远不靠「记得删」**：`.env`、`secrets/`、`*.p8`、
    `*.mobileprovision` 一旦入库，历史里就永远留着；忽略规则是最后一道闸。
-6. **fork 仓库不套用完整块**（见第七节）：每次 merge 上游都会冲突，只保留最小必要规则。
+6. **fork 仓库按登记套用最小基线块**（见第七节）：`ntfy`、`ntfyx`、`Manping` 已对齐本块，
+   合并上游时保留这些定制；仅登记未 checkout 的 `healthchecks`、`GoldPrice` 不套用。
 
 > 例外：`.cursorrules`、`AGENTS.md`、`CLAUDE.md` 这类**单文件**约定通常是想共享的，
 > 不在本规则范围内。判断标准：这个文件是给我自己看的，还是给协作者看的。
@@ -282,15 +283,28 @@ xcuserdata/
 
 ## 七、fork / 第三方仓库
 
-`healthchecks`、`GoldPrice`、`ntfyx` 这类以跟踪上游为主的仓库，
-README / LICENSE 沿用上游即可，不参与本仓群契约。脚本默认跳过它们（`--all` 可见）。
+`healthchecks`、`GoldPrice` 这类以跟踪上游为主、且本工作区未 checkout 的仓库仅登记在
+脚本表中：README / LICENSE 沿用上游即可，不参与本仓群契约，脚本默认跳过（`--all` 可见）。
+
+2026-12 P2 起，工作区内的 fork 仓（**`apprise` 除外**）也已纳入契约治理：
+
+- **`ntfy`**（Go，上游 binwiederhier/ntfy）：新增免鉴权 `GET /healthz`（旧 `/v1/health`
+  保留）、Go 基线 1.27、5xx 脱敏沿用通用文案、`AGENTS.md` 契约段、dependabot 各 ecosystem
+  补 `labels`、`.gitignore` 基线块、Makefile 补 `dev`/`lint`/`docker` 与 `.PHONY`、Dockerfile
+  基镜 pin `alpine:3.24` + `TZ` + `HEALTHCHECK`。路由与目录布局仍随上游。
+- **`ntfyx` / `Manping`**（Swift 客户端）：补 `AGENTS.md`、`.editorconfig` / `.gitattributes`
+  模板（`Manping` 自有 `linguist` 规则经 `format_keep` 保留）、`dependabot.yml`、`.gitignore`
+  基线块与 Makefile 统一目标；`NO_DOCKER` 豁免 `docker` 目标，`ci_exempt` 登记
+  「xcode-27 runner，无 Go/Web reusable 入口」。
+- **`ntfy` 不再走 `EXEMPT` 卫生豁免**：`check-repo-hygiene.py` 的 `EXEMPT` 已清空。
 
 > `whoami` 早先被归入此类，2026-10-16 经确认为**自研仓库**（只是早期借鉴了上游
 > 形态），已移出本名单：按清单补 LICENSE 与 dependabot，纳入契约检查
 > （迁移批次见 [project-structure.md](project-structure.md) 第三节）。
 
 **判断标准**：如果你打算定期 merge 上游，`upstream/main` 改到的文件就是你的禁区；
-如果只是借来部署，那它就是自研仓库，按清单补齐。
+如果只是借来部署，那它就是自研仓库，按清单补齐。fork 仓只做「不与上游语义冲突」的
+增量补齐（健康检查、探针、忽略块、Makefile 入口），合上游时保留本地定制即可。
 
 ---
 

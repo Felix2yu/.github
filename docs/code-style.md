@@ -105,7 +105,7 @@ PR 无法推进。当前定位是**本地可跑、逐步收敛**：先让配置�
 
 | 状态 | 仓库 |
 |---|---|
-| `0 issues` | bili-dl、guanfu、tuqie、whoami、shenshi、docker-db-auto-backup、qbhive、qiansi、feixi、zhichang、yuexi |
+| `0 issues` | liuying-engine、guanfu、tuqie、whoami、shenshi、docker-db-auto-backup、qbhive、qiansi、feixi、zhichang、yuexi |
 | 待收敛 | ntfy、liuxia、chaxin、mujian、diarum、huozhi、bili-history、qingye |
 
 收敛方式固定：`golangci-lint fmt` 先吃掉格式化类，然后按仓库逐条修。**不加仓库级
@@ -122,5 +122,7 @@ python3 scripts/sync-format-baseline.py --check   # 内容是否与模板一致
 
 ## 六、例外
 
-- **fork 仓**（GoldPrice / healthchecks / ntfyx）不套用：改这些文件会在 merge 上游时变成冲突。
+- **仅登记未 checkout 的 fork 仓**（`GoldPrice`、`healthchecks`）不套用：改这些文件会在 merge 上游时变成冲突。
+  `ntfy`、`ntfyx`、`Manping` 自 2026-12 起纳入（模板随同步脚本分发；`Manping` 的 `.gitattributes`
+  含自有 linguist 规则，登记在 `format_keep` 中保留原样）。
 - **非 Go 仓**（RSSRob 是 Python、WebMonitor 是纯前端）不写 `.golangci.yml`。

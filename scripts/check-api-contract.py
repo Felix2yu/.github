@@ -48,6 +48,8 @@ REPOS: dict[str, dict] = {
     "yuexi": dict(http=True),
     "whoami": dict(http=True),
     "zhongmiao/server/push-relay": dict(http=True, display="zhongmiao/push-relay"),
+    # fork 跟踪上游（除 apprise 外也纳入契约）：只增 /healthz 与通用错误文案，不改上游路由语义
+    "ntfy": dict(http=True),
     # C 无 HTTP
     "apprise": dict(http=False),
     "docker-db-auto-backup": dict(http=False),
@@ -61,11 +63,11 @@ REPOS: dict[str, dict] = {
 #   r.Get("/healthz", ...)              chi
 #   r.GET("/healthz", ...)              gin / echo
 #   HandleFunc("/healthz", ...)         老式 mux
-#   r.URL.Path == "/healthz"            switch 式分发（chuanyan）
+#   r.URL.Path == "/healthz"            if/switch 式分发（chuanyan、ntfy）
 ROUTE_RE = re.compile(
     r'(?:GET\s+/healthz["\']'
     r'|\.(?:GET|Get|POST|Post|HandleFunc|Handle|Any)\(\s*"/healthz["\']'
-    r'|case\s+r\.URL\.Path\s*==\s*"/healthz")'
+    r'|(?:case\s+)?r\.URL\.Path\s*==\s*"/healthz")'
 )
 
 

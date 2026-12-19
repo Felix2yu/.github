@@ -14,7 +14,7 @@ PWA 探活与容器 `HEALTHCHECK` 的落点见 [`docker.md`](docker.md)，备份
 | 层级 | 仓库 | 约束 |
 |---|---|---|
 | **A 新契约**（优先落地） | shenshi、qiansi、zhichang、mujian、fengyue、guanfu、chuanyan、siwu、youlv、tuqie | 新增 / 改动的接口遵守第二至四节；错误响应 5xx 不得回传内部错误细节 |
-| **B 存量信封 / 兼容** | huozhi、qingye、qbhive、bili-history、chaxin、feixi、diarum、liuxia、yuexi、whoami、zhongmiao/server/push-relay | 存量路径、响应信封冻结，不为统一而改名；必须提供 `/healthz` 别名、5xx 不得新增内部错误回传；新接口沿用本仓既有风格，整仓迁移时再切新契约 |
+| **B 存量信封 / 兼容** | huozhi、qingye、qbhive、bili-history、chaxin、feixi、diarum、liuxia、yuexi、whoami、zhongmiao/server/push-relay、ntfy（上游 fork，只增 `/healthz` 别名） | 存量路径、响应信封冻结，不为统一而改名；必须提供 `/healthz` 别名、5xx 不得新增内部错误回传；新接口沿用本仓既有风格，整仓迁移时再切新契约 |
 | **C 无 HTTP** | apprise、docker-db-auto-backup、liuying-engine、zero-report | 不适用本契约；只遵守 [`backup.md`](backup.md) 与 Makefile / 构建约定 |
 
 > 为什么分层：A 层是仍在高频迭代、共享前端预设与 AI 协作的活跃服务，统一收益
@@ -103,9 +103,9 @@ PWA 探活与容器 `HEALTHCHECK` 的落点见 [`docker.md`](docker.md)，备份
 
 1. 配置优先级：`flag > 环境变量 > 配置文件 > 默认值`；环境变量统一带 `<APP>_` 前缀；
    敏感值只从环境变量或文件读，禁止提交仓库。
-2. Go 基线：全部自研 Go 仓库统一 `go 1.27`（含 toolchain 行按各仓现约定）；`apprise`
-   保留 `toolchain go1.27.4`，`zero-report`、`push-relay` 已由 Go 1.22 升至 1.27，
-   观察项清零。
+2. Go 基线：全部 Go 仓库统一 `go 1.27`（含 toolchain 行按各仓现约定；fork `ntfy`
+   已于 P2 由 1.26 升到 1.27）；`apprise` 保留 `toolchain go1.27.4`，`zero-report`、
+   `push-relay` 已由 Go 1.22 升至 1.27，观察项清零。
 3. 环境变量前缀：各仓应用自身配置统一 `<APP>_` 前缀；老项目升级时**保留旧名称作为
    兼容回退**（`<APP>_<KEY>` 优先，其次旧名），并在 README 写明。已登记例外：
    - 跨工具 / 容器协议变量保持原名：`BACKUP_SQLITE_CMD`、`BACKUP_SQLITE_EXT`、`PUID`、
@@ -142,4 +142,6 @@ python3 scripts/check-api-contract.py shenshi    # 只看指定仓库
 
 脚本检查三类事实：所有 HTTP 服务仓是否注册了 `/healthz`、各仓是否具备 `AGENTS.md`、
 `go.mod` 的 Go 基线是否达到 `1.27`。接口路径、错误体与 5xx 脱敏仍以代码评审 +
-各仓测试为准；无 HTTP 仓与豁免项登记在脚本 `REPOS` 表。
+各仓测试为准；无 HTTP 仓与豁免项登记在脚本 `REPOS` 表。fork 仓 `ntfy` 自 2026-12 P2
+起纳入（只增 `/healthz` 与通用错误文案，不改上游路由；`/healthz` 采用
+`r.URL.Path == "/healthz"` 分支，脚本 `ROUTE_RE` 已支持该写法）。

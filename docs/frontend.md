@@ -595,8 +595,9 @@ python3 scripts/sync-web-preset.py feixi        # 只处理指定仓
   `web/src/lib/components/JsonImport.svelte`、`web/src/lib/components/Login.svelte` 已位于本地提交
   `77eded2 feat(auth): 接入单用户会话登录与网页 JSON 导入`（`main` 领先 `origin/main` 1 个提交）；
   后续恢复前应先审阅该本地提交，避免重复改造或覆盖已有实现。
-- **ntfy**：用户确认该上游 fork 已废弃，本任务完全不处理、不修改、不纳入 sync/参考集，保留其干净工作区
-  与上游合并结构。
+- **ntfy**：前端预设仍不纳入（上游 Vue 工程随上游演进，不套用 web-presets / sync-web-preset），
+  保留上游合并结构；自 2026-12 P2 起后端与仓库契约已纳管（`/healthz`、Go 1.27、Makefile、
+  卫生基线、dependabot labels、`AGENTS.md`），前端改动仍以上游为准。
 - **chaxin**：原生 JS 最小确认框与 HTTP 核心已闭环；后续新增确认优先复用 `web/js/confirm.js`，JS HTTP
   副本需与 TS 预设保持行为语义一致（尤其 `AbortError`/`TimeoutError` 分类）。该仓无 npm lint/format/test
   门禁，验证口径为 `node --check`、`go test ./...`、`web/build.sh` 与真实浏览器冒烟。

@@ -418,7 +418,7 @@ Node 同样拉平到一个版本：8 个前端仓库的仓库根 `.nvmrc` 现在
 | qingye | `.` | `./cmd/qingye` | `qingye` | `ghcr.io/felix2yu/qingye` | `web` | off | `web-build-command: pnpm run check && pnpm run build` + `web-test-command: pnpm run test`（原来自有的 web-check job 已删，SvelteKit 的 check 走这里） |
 | diarum | `.` | `./cmd/diarum` | `diarum` | `ghcr.io/felix2yu/diarum` | `web` | off | `version-var: main.Version`（本仓库变量是大写） |
 | bili-history | `.` | `./cmd/bili-history` | `bili-history` | `ghcr.io/felix2yu/bili-history` | `web` | off | `web-build-command: pnpm run generate`；`test-packages: ./internal/config/... ./internal/utils/... ./internal/models/... ./internal/database/...` |
-| bili-dl | `.` | `.` | `bili-dl` | —（无 Dockerfile，删掉 image job） | — | off | — |
+| liuying-engine | `.` | `.` | `liuying-engine` | —（无 Dockerfile，删掉 image job） | — | off | — |
 | WebMonitor | `''`（后端是 Python） | — | — | —（自有 Docker 流程） | `frontend` | — | 只套用 `reusable-test.yml`：`go-dir: ''` 让 Go 步骤全部跳过；镜像仍由 `Dockerfile.slim` / `frontend/Dockerfile` 自己构建，它们的 Node 阶段用 `node -p "...packageManager.slice(5)"` 解析 pnpm 版本 |
 | qbhive | `.` | `./cmd/server` | `qbhive` | `ghcr.io/felix2yu/qbhive` | — | off | — |
 | zhichang | `.` | `./cmd/zhichangd` | `zhichangd` | `ghcr.io/felix2yu/zhichang` | `web` | off | `web-build-command: pnpm run check && pnpm run build`；**不需要** `frontend-stage-command`（`web/embed.go` 的 `//go:embed all:build` 直读 `web/build`）；`test-packages: ./internal/...`（入口带 embed，`./...` 在前端未构建时会报 no matching files） |
@@ -426,7 +426,7 @@ Node 同样拉平到一个版本：8 个前端仓库的仓库根 `.nvmrc` 现在
 | chuanyan | `.` | `./cmd/chuanyan` | `chuanyan` | `ghcr.io/felix2yu/chuanyan` | `web` | off | `frontend-stage-command: bash scripts/build.sh --stage-only`（embed 位 `internal/static/dist`）；`test-flags: -race -covermode=atomic`；`BACKUP_SQLITE_CMD=/app/chuanyan backup` + `BACKUP_SQLITE_EXT=zip`（备份产物是「数据库 + 附件」的 zip，按 zip 魔数校验）；release 用 `version-var: github.com/Felix2yu/chuanyan/internal/buildinfo.Version` + `extra-version-vars` 注入 Commit/BuildTime |
 | fengyue | `.` | `./cmd/fengyue` | `fengyue` | `ghcr.io/felix2yu/fengyue` | `web` | off | `web-build-command: pnpm run check && pnpm run build`；`web-lint-command: pnpm run lint`；`web-test-command: ''`（无前端测试）；`frontend-stage-command: mkdir -p internal/web/dist && cp -R web/dist/. internal/web/dist/`（go:embed 位 `internal/web/dist`，仅 `.gitkeep` 入库）；test 与 image 两个 reusable job 的构建/stage 参数对齐；CI 已接 `repository_dispatch(base-image-updated)` 与每周一 03:00 `schedule` 兜底（`0 3 * * 1`） |
 | whoami | `.` | `./cmd/whoami` | `whoami` | `ghcr.io/felix2yu/whoami` | — | off | `test-flags: -race -covermode=atomic`；无 compose（单容器 + 装配式 Dockerfile，已登记变体）；Go 模板型 |
-| yuexi | `.` | `.` | `yuexi` | `ghcr.io/felix2yu/yuexi` | — | off | `test-flags: -race -covermode=atomic` |
+| yuexi | `.` | `./cmd/yuexi` | `yuexi` | `ghcr.io/felix2yu/yuexi` | — | off | `test-flags: -race -covermode=atomic` |
 | chaxin | `.` | `./cmd/server` | `chaxin` | `ghcr.io/felix2yu/chaxin` | — | off | 前端非 npm：`frontend-stage-command: sh web/build.sh` |
 | liuxia | `.` | `./cmd/liuxia` | `liuxia` | `ghcr.io/felix2yu/liuxia` | — | off | `test-flags: -race -covermode=atomic`；Go 模板型（内嵌在 `internal/web`，无 Node 链） |
 | docker-db-auto-backup | `.` | `.` | `db-auto-backup` | `ghcr.io/felix2yu/docker-db-auto-backup` | — | off | 保留 lint / e2e 两个仓库自有 job |
@@ -438,7 +438,7 @@ Node 同样拉平到一个版本：8 个前端仓库的仓库根 `.nvmrc` 现在
 |---|---|---|
 | `build-tags` | `sqlite_omit_load_extension osusergo netgo` | 去掉 `sqlite3_load_extension`、切 osusergo / netgo，与上游 goreleaser 一致 |
 | `cgo` | `static` | go-sqlite3 必须 CGO，运行镜像是 alpine →必须完全静态 |
-| `prebuilt-dest` | `.` | 上游 `Dockerfile` 是 `COPY ntfy /usr/bin`，二进制须落仓库根；改 Dockerfile 会打断 `.goreleaser.yml` 的 `dockers` 段（本地 `make cli` 仍在用） |
+| `prebuilt-dest` | `.` | 上游 `Dockerfile` 是 `COPY ntfy /usr/bin`，二进制须落仓库根；改 `COPY` 路径会打断 `.goreleaser.yml` 的 `dockers` 段（本地 `make cli` 仍在用）。P2 只追加了基镜 pin、`TZ` 与 `HEALTHCHECK`，未动 `COPY` |
 | `docs-command` | mkdocs 三行 | `server/server.go` 有 `//go:embed docs`，而 `server/docs` 在 `.gitignore` 里。**干净 clone 上 `go build ./...` 直接失败**，必须先`mkdocs build` |
 | `frontend-stage-command` | 搬 `web/build` → `server/site` | 对应 `//go:embed site`。含 `index.html → app.html` 改名与删 `config.js`，与上游 Makefile `web-build` 逐步对齐 |
 | `cgo-off-platforms` / `build-tags-cgo-off` | `darwin,windows` / `noserver` | 这两个平台不需要 sqlite，用纯 Go + `noserver`（纯客户端），与上游 goreleaser 分档一致 |
@@ -535,12 +535,15 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
    **不要为了迎合脚本改掉一个更好的实现**（这事儿发生过：有人为满足「换缓存名」检查，
    差点把按构建名单精确增删缓存的等价实现改坏）。
 
-### 现状快照（2026-10-22）
+### 现状快照（2026-12-19，P2 后）
 
 | 报告 | 结论 |
 |---|---|
-| PWA 契约 | 登记 13 个 Web 应用，12 个全绿（mujian 的 SW 待修；飞檄的 SW 只 precache 壳）。**观复 guanfu 尚未登记**，待单独排期；司寤 siwu 明确**不做 PWA**（告警走 ntfy/bark 直达手机，控制台是桌面产物），不登记 |
-| 容器镜像 | 19 个仓库，9 个全绿，10 个待修（多为以 root 运行 / 无探活）。siwu 接入即全绿（公共基镜降权 + HEALTHCHECK + exec form） |
-| 仓库基线 | 22 个自研仓库全绿（2026-10-22 新增司寤 siwu） |
-| CPU 指令集 | 13 个 `CGO_ENABLED=0` 仓库走纯 Go 基线（ymm 3523~6965，全部 CPUID 门控）；2 个 CGO 仓走固定基线容器。siwu 实测 4043/496 |
-| HTTP 契约 | 21 个 HTTP 仓库全部注册 `/healthz`；A 层与老项目 4xx/5xx 错误脱敏（校验文案保留、内部原文写日志）；全部仓库 Go 基线 1.27（含 `zero-report` / `push-relay` / `apprise`）；所有自研仓库 `AGENTS.md` 补齐（含新增 10 个）；老项目应用配置环境变量统一 `<APP>_` 前缀并保留旧名兼容回退 |
+| PWA 契约 | 16 个登记仓库 16/16 通过（`check-pwa.py`）；位图深度校验因缺 Pillow 跳过，`*` 项仅查文件存在 |
+| 容器镜像 | 24 个仓库 24/24 全绿（含 ntfy：基镜 pin `alpine:3.24` + `TZ` + `HEALTHCHECK /healthz`） |
+| 仓库基线 | `--all` 29 个登记仓库 0 待修（`ntfy`/`ntfyx`/`Manping` 纳入；`healthchecks`/`GoldPrice` 等 4 个未 checkout 显示 `--`） |
+| 仓库卫生 | `--all` 25 个仓库 25/25 全绿（`EXEMPT` 已清空，ntfy 不再是例外） |
+| 格式基线 | `sync-format-baseline.py --check` 全部一致（9 个仓库 `.golangci.yml` 漂移收敛、ntfyx/Manping 接入） |
+| CPU 指令集 | 18 个仓库 0 提示（`--build` 产物扫描未在本机执行） |
+| HTTP 契约 | 22 个 HTTP 仓库全部注册 `/healthz`（含 fork ntfy，旧 `/v1/health` 保留别名）；A 层与老项目 4xx/5xx 错误脱敏；全部 Go 仓库 1.27（含 ntfy）；`AGENTS.md` 齐备；应用配置 env `<APP>_` 前缀并保留旧名兼容回退 |
+| 构建 / 前端 | `check-embed.py` 23/23 通过；`check-pm-blocks.sh` 全过；`check-reusable-inputs.py` 需 `pyyaml`（本机缺，未跑） |

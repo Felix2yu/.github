@@ -73,13 +73,13 @@ REPOS: dict[str, dict] = {
     "shenshi": dict(go_dir="server", main_pkg=".", cgo="off", baseline=(4043, 496)),
     # 观复同样走 modernc.org/sqlite（纯 Go 驱动），CGO_ENABLED=0。
     # 3523/496 是 2026-10-16 实测 linux/amd64 产物的值（gobjdump，INTERP 无），
-    # 与 bili-dl 同值 —— 即只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
+    # 与 liuying-engine 同值 —— 即只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
     "guanfu": dict(go_dir=".", main_pkg="./cmd/guanfu", cgo="off", baseline=(3523, 496)),
     "liuxia": dict(go_dir=".", main_pkg=".", cgo="off", baseline=(4043, 496)),
-    "yuexi": dict(go_dir=".", main_pkg=".", cgo="off", baseline=(4043, 496)),
+    "yuexi": dict(go_dir=".", main_pkg="./cmd/yuexi", cgo="off", baseline=(4043, 496)),
     "chaxin": dict(go_dir=".", main_pkg="./cmd/server", cgo="off", baseline=(4043, 496)),
     "diarum": dict(go_dir=".", main_pkg=".", cgo="off", baseline=(3574, 496)),
-    "bili-dl": dict(go_dir=".", main_pkg=".", cgo="off", baseline=(3523, 496)),
+    "liuying-engine": dict(go_dir=".", main_pkg=".", cgo="off", baseline=(3523, 496)),
     "qbhive": dict(go_dir=".", main_pkg="./cmd/server", cgo="off", baseline=(6737, 496)),
     "qingye": dict(go_dir="server", main_pkg=".", cgo="off", baseline=(6737, 496)),
     # 司寤（siwu）：modernc.org/sqlite 纯 Go 驱动，CGO_ENABLED=0。
@@ -87,11 +87,11 @@ REPOS: dict[str, dict] = {
     # 即只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
     "siwu": dict(go_dir=".", main_pkg="./cmd/siwu", cgo="off", baseline=(4043, 496)),
     # 游履：modernc.org/sqlite 纯 Go 驱动，CGO_ENABLED=0。
-    # 3523/496 为 2026-10-25 本机 linux/amd64 实测值，与 guanfu/bili-dl 同值。
+    # 3523/496 为 2026-10-25 本机 linux/amd64 实测值，与 guanfu/liuying-engine 同值。
     "youlv": dict(go_dir=".", main_pkg="./cmd/youlv", cgo="off", baseline=(3523, 496)),
     # 传言：modernc.org/sqlite 纯 Go 驱动，CGO_ENABLED=0。
     # 3523/496 为 2026-12-11 本机 linux/amd64 实测值（--build，INTERP 无），
-    # 与 guanfu/bili-dl/youlv 同值 —— 只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
+    # 与 guanfu/liuying-engine/youlv 同值 —— 只含 Go 标准库的门控型 AVX2/AVX-512 汇编。
     "chuanyan": dict(go_dir=".", main_pkg="./cmd/chuanyan", cgo="off", baseline=(3523, 496)),
     # 风月：modernc.org/sqlite 纯 Go 驱动，CGO_ENABLED=0，主包 ./cmd/fengyue。
     # 3750/496 为 2026-12-17 本机 linux/amd64 实测值（--build，/usr/bin/objdump，INTERP 无）。
@@ -101,7 +101,7 @@ REPOS: dict[str, dict] = {
         baseline=(6965, 823),
         note="gen2brain 的 h265/jxl 自带 Go 汇编 AVX-512 实现（经 if hasAVX512 门控）",
     ),
-    # ntfy：mattn/go-sqlite3 需要 CGO，走完全静态 + golang:1.26-trixie 固定基线容器。
+    # ntfy：mattn/go-sqlite3 需要 CGO，走完全静态 + golang:1.27-trixie 固定基线容器。
     "ntfy": dict(
         go_dir=".", main_pkg=".", cgo="static",
         tags="-tags sqlite_omit_load_extension,osusergo,netgo",

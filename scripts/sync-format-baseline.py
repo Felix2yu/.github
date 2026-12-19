@@ -80,8 +80,11 @@ def main() -> int:
         files = dict(templates)
         if (repo / "go.mod").exists():
             files[GO_TARGET[0]] = go_template
-
+        # 某些仓保留了随上游/自有的部分规则（如 Manping 的 linguist 标记），登记后不覆盖
+        keep = set(cfg.get("format_keep") or [])
         for fname, content in files.items():
+            if fname in keep:
+                continue
             status, _ = write(repo, fname, content, check)
             if status != "ok":
                 changed.append(f"{name}/{fname} ({status})")

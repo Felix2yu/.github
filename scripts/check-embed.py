@@ -76,7 +76,7 @@ REPOS: dict[str, dict] = {
     ),
     # 无前端
     "docker-db-auto-backup": dict(mode="none"),
-    "bili-dl": dict(mode="none"),
+    "liuying-engine": dict(mode="none"),
 }
 
 # 文档里出现这些表述 = 声称「单文件 / 内嵌」
