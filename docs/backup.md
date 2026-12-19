@@ -28,6 +28,13 @@ dump 通道，唯独 SQLite 是**应用内嵌的文件型数据库**：没有服
 各应用可在此基础上扩展：输出「数据 + 附件」的 zip、支持 `--format` 开关、
 多库打进一个包。但 stdout 语义（只有数据）与退出码语义（失败非 0）不变。
 
+**zip 产物清单**：包内 JSON 清单统一命名 `manifest.json`，必须带整数
+`format_version`（初始 `1`）；恢复端遇到未知版本必须拒绝执行。可选写 `created_at`
+（RFC3339）与 `files[]`（`name` / `size` / `sha256`），写入就必须与包内文件一致。
+存量例外冻结：shenshi 用 `shenshi-backup.json` + `version: 1`，qiansi 为纯流式 zip
+无清单（同版本应用导入）——不追溯改名，布局变更时升级版本号并校验。详见
+[`api-contract.md`](api-contract.md) 第七节。
+
 > 为什么拦截要早：`docker exec` 起的是独立进程，若它先跑了迁移再导出，
 > 一次备份就可能改变库结构；以 root 身份跑出来的迁移还会留下属主错误的文件
 > （见第四节）。

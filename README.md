@@ -19,6 +19,7 @@ Felix2yu/.github/
 │   ├── PWA.md                 PWA 实现规范（图标 / head / manifest / SW）
 │   ├── docker.md              容器镜像（装配式 / 非 root / 基镜像 pin / 探活）
 │   ├── backup.md              SQLite 备份契约（应用自导出 / BACKUP_SQLITE_* / exec 身份）
+│   ├── api-contract.md        Go 服务 HTTP 契约（命名 / 健康检查 / 错误体 / 鉴权 / 删除生命周期）
 │   ├── repo-baseline.md       仓库基线（README / LICENSE / CI / 三件套 / 忽略规则）
 │   ├── dependabot.md          依赖更新配置与合并策略
 │   ├── frontend.md            前端契约：工具链 / 产物位置 / HTTP 与组件交互预设（Confirm/Modal/Toast/Banner）
@@ -28,7 +29,8 @@ Felix2yu/.github/
 │   ├── code-style.md          格式基线（editorconfig / gitattributes / golangci）
 │   ├── makefile.md            命令入口（七目标 build/dev/test/lint/fmt/docker/clean）
 │   └── cpu-baseline.md        CPU 指令集基线（CGO 编译环境 / AVX 门控 / 基线实测值）
-├── templates/                 格式基线的唯一来源（各仓副本由 sync 脚本分发，禁手改）
+├── templates/                 格式基线 / 新项目脚手架的来源（格式三件套由 sync 脚本分发，禁手改）
+│   ├── AGENTS.md              Go 服务 AGENTS.md 模板（目录 / 命令 / HTTP 契约 / 5xx 脱敏）
 │   ├── editorconfig
 │   ├── gitattributes
 │   └── golangci.yml
@@ -43,6 +45,7 @@ Felix2yu/.github/
     ├── check-reusable-inputs.py   调用方 input 契约校验（本地跑）
     ├── check-pwa.py               PWA 契约自检（本地跑）
     ├── check-docker.py            容器镜像自检（本地跑）
+    ├── check-api-contract.py      Go 服务 HTTP 契约自检（/healthz 免鉴权入口）
     ├── check-repo-baseline.py     仓库基线自检（本地跑）
     ├── check-repo-hygiene.py      仓库卫生自检（Agent 目录 / 产物 / build.sh / 格式）
     ├── check-embed.py             前端交付形态自检（内嵌 / 登记例外 / 文档声称）
@@ -487,12 +490,13 @@ RSSRob / WebMonitor / QBHive / whoami / healthchecks 明确不做 PWA，不在�
 
 ## 十、其它契约：容器 / 仓库基线 / 依赖 / 前端 / 发布 / CPU 指令集
 
-PWA 之外还有七类东西同样是「跨仓库契约」——放进任何一个项目里，只有那一个项目
+PWA 之外还有一批东西同样是「跨仓库契约」——放进任何一个项目里，只有那一个项目
 看得到，而且会以「静默缺陷」的形式腐烂：**不做也不报错**。
 
 | 主题 | 契约文档 | 自检命令 | 不做的后果 |
 |---|---|---|---|
 | 容器镜像 | [`docs/docker.md`](docs/docker.md) | `python3 scripts/check-docker.py` | 以 root 跑、`:latest` 漂移、`.dockerignore` 埋雷、`HEALTHCHECK` 探在鉴权端点上 |
+| HTTP 契约 | [`docs/api-contract.md`](docs/api-contract.md) | `python3 scripts/check-api-contract.py` | 探针各写 `/api/health`、`/api/v1/health`；5xx 把 SQL/路径回给前端；新接口命名三种拼法 |
 | 仓库基线 | [`docs/repo-baseline.md`](docs/repo-baseline.md) | `python3 scripts/check-repo-baseline.py` | 缺 LICENSE 别人不能用、缺 dependabot 依赖停更、缺 CI 无人验证分支 |
 | 仓库卫生 | [`docs/repo-baseline.md`](docs/repo-baseline.md) 第六节 | `python3 scripts/check-repo-hygiene.py` | AI Agent 目录、编辑器状态与密钥混进版本库，review 被噪音淹没 |
 | 构建脚本 | [`docs/build-script.md`](docs/build-script.md) | `python3 scripts/check-repo-hygiene.py`（build.sh 列） | 每仓一套方言，换台机器或过三个月就得重读一遍 |
@@ -512,13 +516,14 @@ bash scripts/check-pm-blocks.sh              # 改过 workflow 才需要
 python3 scripts/check-reusable-inputs.py     # 调用方 input 契约（需 pip install pyyaml）
 python3 scripts/check-pwa.py                 # PWA 契约
 python3 scripts/check-docker.py              # 容器契约
+python3 scripts/check-api-contract.py        # HTTP 契约（/healthz 免鉴权入口）
 python3 scripts/check-repo-baseline.py       # 仓库基线
 python3 scripts/check-repo-hygiene.py        # 仓库卫生（Agent 目录 / 产物入库 / build.sh）
 python3 scripts/check-embed.py               # 前端交付形态（内嵌 / 例外 / 文档声称）
 python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 ```
 
-八个脚本都遵循两条约定：
+九个脚本都遵循两条约定：
 
 1. **零/可选依赖**。只有 `check-reusable-inputs.py` 需要 `pyyaml`（它要解析 YAML），
    `check-pwa.py` 的 Pillow 是可选的（缺了只跳过位图深度校验），
@@ -537,3 +542,4 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 | 容器镜像 | 19 个仓库，9 个全绿，10 个待修（多为以 root 运行 / 无探活）。siwu 接入即全绿（公共基镜降权 + HEALTHCHECK + exec form） |
 | 仓库基线 | 22 个自研仓库全绿（2026-10-22 新增司寤 siwu） |
 | CPU 指令集 | 13 个 `CGO_ENABLED=0` 仓库走纯 Go 基线（ymm 3523~6965，全部 CPUID 门控）；2 个 CGO 仓走固定基线容器。siwu 实测 4043/496 |
+| HTTP 契约 | 21 个 HTTP 仓库全部注册 `/healthz`（2026-12-19 补齐 13 个 A/B 层仓的别名与免鉴权白名单）；6 个 A 层仓 5xx 脱敏；`fengyue` 升到 Go 1.27；`AGENTS.md` 模板与 4 个缺失 A 层仓补齐 |
