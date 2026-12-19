@@ -45,7 +45,7 @@ Felix2yu/.github/
     ├── check-reusable-inputs.py   调用方 input 契约校验（本地跑）
     ├── check-pwa.py               PWA 契约自检（本地跑）
     ├── check-docker.py            容器镜像自检（本地跑）
-    ├── check-api-contract.py      Go 服务 HTTP 契约自检（/healthz 免鉴权入口）
+    ├── check-api-contract.py      Go 服务契约自检（/healthz 免鉴权入口 / AGENTS.md / Go 基线）
     ├── check-repo-baseline.py     仓库基线自检（本地跑）
     ├── check-repo-hygiene.py      仓库卫生自检（Agent 目录 / 产物 / build.sh / 格式）
     ├── check-embed.py             前端交付形态自检（内嵌 / 登记例外 / 文档声称）
@@ -516,7 +516,7 @@ bash scripts/check-pm-blocks.sh              # 改过 workflow 才需要
 python3 scripts/check-reusable-inputs.py     # 调用方 input 契约（需 pip install pyyaml）
 python3 scripts/check-pwa.py                 # PWA 契约
 python3 scripts/check-docker.py              # 容器契约
-python3 scripts/check-api-contract.py        # HTTP 契约（/healthz 免鉴权入口）
+python3 scripts/check-api-contract.py        # 契约（/healthz 免鉴权入口 / AGENTS.md / Go 基线）
 python3 scripts/check-repo-baseline.py       # 仓库基线
 python3 scripts/check-repo-hygiene.py        # 仓库卫生（Agent 目录 / 产物入库 / build.sh）
 python3 scripts/check-embed.py               # 前端交付形态（内嵌 / 例外 / 文档声称）
@@ -542,4 +542,4 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 | 容器镜像 | 19 个仓库，9 个全绿，10 个待修（多为以 root 运行 / 无探活）。siwu 接入即全绿（公共基镜降权 + HEALTHCHECK + exec form） |
 | 仓库基线 | 22 个自研仓库全绿（2026-10-22 新增司寤 siwu） |
 | CPU 指令集 | 13 个 `CGO_ENABLED=0` 仓库走纯 Go 基线（ymm 3523~6965，全部 CPUID 门控）；2 个 CGO 仓走固定基线容器。siwu 实测 4043/496 |
-| HTTP 契约 | 21 个 HTTP 仓库全部注册 `/healthz`（2026-12-19 补齐 13 个 A/B 层仓的别名与免鉴权白名单）；6 个 A 层仓 5xx 脱敏；`fengyue` 升到 Go 1.27；`AGENTS.md` 模板与 4 个缺失 A 层仓补齐 |
+| HTTP 契约 | 21 个 HTTP 仓库全部注册 `/healthz`；A 层与老项目 4xx/5xx 错误脱敏（校验文案保留、内部原文写日志）；全部仓库 Go 基线 1.27（含 `zero-report` / `push-relay` / `apprise`）；所有自研仓库 `AGENTS.md` 补齐（含新增 10 个）；老项目应用配置环境变量统一 `<APP>_` 前缀并保留旧名兼容回退 |

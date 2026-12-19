@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""按 docs/api-contract.md 自检各 Go 仓库是否提供免鉴权 GET /healthz。
+"""按 docs/api-contract.md 自检各 Go 仓库的三项契约事实：
+
+1. HTTP 服务仓必须提供免鉴权 GET /healthz（容器探针 / 监控固定入口）；
+2. 所有自研仓库必须具备 AGENTS.md（目录 / 命令 / 契约摘要）；
+3. go.mod 的 Go 基线不低于 1.27。
 
 为什么需要它：容器 HEALTHCHECK、compose healthcheck 与外部监控都只认
-`/healthz` 这个固定入口；没有它时各仓各写 `/api/health`、`/api/v1/health`、
-`/health`，新接入监控或探针只能逐仓查 README，漏配一个就是容器永远 unhealthy。
-这不报错、不崩，只在真正扩容/迁移时暴露。
+`/healthz`；没有它时各仓各写 `/api/health`、`/api/v1/health`、`/health`，
+新接入监控只能逐仓查 README。AGENTS.md 与 Go 基线同理，靠人工记忆必然漂移。
 
 用法：
     python3 scripts/check-api-contract.py                # 全部仓库
@@ -79,7 +82,10 @@ def iter_go_files(repo: str) -> list[pathlib.Path]:
     return out
 
 
-def check_repo(repo: str, cfg: dict) -> tuple[str, str]:
+GO_MIN = (1, 27)
+
+
+def check_healthz(repo: str, cfg: dict) -> tuple[str, str]:
     base = WORKSPACE / repo
     if not base.is_dir():
         return "MISS", "目录不存在"
@@ -104,6 +110,43 @@ def check_repo(repo: str, cfg: dict) -> tuple[str, str]:
     return "OK", ", ".join(sorted(hits)[:3])
 
 
+def check_agents(repo: str) -> tuple[str, str]:
+    base = WORKSPACE / repo
+    if not base.is_dir():
+        return "MISS", "目录不存在"
+    p = base / "AGENTS.md"
+    if not p.is_file():
+        return "NG", "缺少 AGENTS.md"
+    return "OK", "AGENTS.md"
+
+
+def check_go_version(repo: str) -> tuple[str, str]:
+    base = WORKSPACE / repo
+    if not base.is_dir():
+        return "MISS", "目录不存在"
+    gomod = base / "go.mod"
+    if not gomod.is_file():
+        return "NG", "缺少 go.mod"
+    try:
+        text = gomod.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return "NG", "go.mod 不可读"
+    m = re.search(r"^go\s+(\d+)\.(\d+)", text, re.MULTILINE)
+    if not m:
+        return "NG", "go.mod 未声明 go 版本"
+    ver = f"{m.group(1)}.{m.group(2)}"
+    if (int(m.group(1)), int(m.group(2))) < GO_MIN:
+        return "NG", f"Go {ver} < 1.27"
+    return "OK", f"go {ver}"
+
+
+def check_repo(repo: str, cfg: dict) -> tuple[str, str]:
+    status, note = check_healthz(repo, cfg)
+    if status == "NG":
+        return "NG", f"/healthz: {note}"
+    return status, note
+
+
 def main(argv: list[str]) -> int:
     show_all = "--all" in argv
     wanted = [a for a in argv if not a.startswith("-")]
@@ -117,19 +160,29 @@ def main(argv: list[str]) -> int:
     rows = []
     failed = False
     for repo, cfg in selected.items():
-        status, note = check_repo(repo, cfg)
-        if status == "N/A" and not show_all:
-            continue
-        if status == "NG":
+        health, hnote = check_healthz(repo, cfg)
+        agents, anote = check_agents(repo)
+        gover, gnote = check_go_version(repo)
+        if health == "N/A" and not show_all:
+            pass
+        if "NG" in (health, agents, gover):
             failed = True
         display = cfg.get("display", repo)
-        rows.append((display, status, note))
+        if health == "MISS" or agents == "MISS" or gover == "MISS":
+            rows.append((display, "MISS", "/healthz: 目录不存在", anote, gnote))
+            continue
+        rows.append((display, health, hnote, anote, gnote))
     width = max((len(r[0]) for r in rows), default=4)
-    print(f"{'repo'.ljust(width)}  status  note")
-    for name, status, note in rows:
-        print(f"{name.ljust(width)}  {status:<6}  {note}")
-    if not show_all and not failed:
-        print("\n全部 HTTP 仓库均已注册 /healthz（无 HTTP 仓自动跳过，--all 可显示）。")
+    hwidth = max((len(r[1]) for r in rows), default=6)
+    print(f"{'repo'.ljust(width)}  {'healthz'.ljust(hwidth)}  {'agents'.ljust(6)}  {'go':<8}  note")
+    for name, health, hnote, anote, gnote in rows:
+        print(f"{name.ljust(width)}  {health.ljust(hwidth)}  {anote:<6}  {gnote:<8}  {hnote}")
+    if failed:
+        print("\n存在未满足的契约项（NG 行）。")
+    elif not show_all:
+        print("\n全部 HTTP 仓库均已注册 /healthz，AGENTS.md 与 Go 1.27 基线齐备（无 HTTP 仓自动跳过，--all 可显示）。")
+    else:
+        print("\n全部契约项通过。")
     return 1 if failed else 0
 
 

@@ -103,12 +103,23 @@ PWA 探活与容器 `HEALTHCHECK` 的落点见 [`docker.md`](docker.md)，备份
 
 1. 配置优先级：`flag > 环境变量 > 配置文件 > 默认值`；环境变量统一带 `<APP>_` 前缀；
    敏感值只从环境变量或文件读，禁止提交仓库。
-2. Go 基线：活跃服务统一 `go 1.27`（含 toolchain 行按各仓现约定）。观察项：
-   `zero-report`、`push-relay` 仍为 Go 1.22，独立升级，不阻塞其他项目。
-3. 构建入口与七目标 Makefile 约定见 [`makefile.md`](makefile.md) 与
+2. Go 基线：全部自研 Go 仓库统一 `go 1.27`（含 toolchain 行按各仓现约定）；`apprise`
+   保留 `toolchain go1.27.4`，`zero-report`、`push-relay` 已由 Go 1.22 升至 1.27，
+   观察项清零。
+3. 环境变量前缀：各仓应用自身配置统一 `<APP>_` 前缀；老项目升级时**保留旧名称作为
+   兼容回退**（`<APP>_<KEY>` 优先，其次旧名），并在 README 写明。已登记例外：
+   - 跨工具 / 容器协议变量保持原名：`BACKUP_SQLITE_CMD`、`BACKUP_SQLITE_EXT`、`PUID`、
+     `PGID`、`TZ` 等；
+   - 上游集成与代理共享的凭据变量沿用对应服务或共享约定：`guanfu` 的
+     `<SOURCE>_BASE_URL` / `<SOURCE>_API_KEY` / `APPRISE_*`、`liuying-engine` 与
+     `bili-history` 对齐的 `SESSDATA` / `BILI_JCT` 等、`apprise` 上游 fork 自带变量；
+   - `docker-db-auto-backup` 的部署变量（`BACKUP_DIR`、`NOTIFY_URLS`、`KOPIA_*` 等）
+     属工具级契约，保留原名。
+4. 构建入口与七目标 Makefile 约定见 [`makefile.md`](makefile.md) 与
    [`build-script.md`](build-script.md)，不在此重复。
-4. 新项目默认从 [`../templates/AGENTS.md`](../templates/AGENTS.md) 起步，写入目录、
-   命令、HTTP 契约摘要与改动后自查；存量 A 层缺 `AGENTS.md` 的仓库同步补齐。
+5. 新项目默认从 [`../templates/AGENTS.md`](../templates/AGENTS.md) 起步，写入目录、
+   命令、HTTP 契约摘要与改动后自查；所有自研仓库均应具备 `AGENTS.md`（存量缺失的
+   已补齐）。
 
 ## 七、备份契约
 
@@ -129,5 +140,6 @@ python3 scripts/check-api-contract.py            # 全部仓库
 python3 scripts/check-api-contract.py shenshi    # 只看指定仓库
 ```
 
-脚本检查所有 HTTP 服务仓是否注册了 `/healthz`；无 HTTP 仓与豁免项登记在脚本
-`REPOS` 表。接口路径、错误体与 5xx 脱敏仍以代码评审 + 各仓测试为准。
+脚本检查三类事实：所有 HTTP 服务仓是否注册了 `/healthz`、各仓是否具备 `AGENTS.md`、
+`go.mod` 的 Go 基线是否达到 `1.27`。接口路径、错误体与 5xx 脱敏仍以代码评审 +
+各仓测试为准；无 HTTP 仓与豁免项登记在脚本 `REPOS` 表。
