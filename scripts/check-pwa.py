@@ -50,8 +50,12 @@ REPOS: dict[str, dict] = {
                   mf="web/public/manifest.json", sw="web/public/sw.js",
                   sw_exempt=["缓存名未版本化", "条目上限"]),
     # manifest 由 Go 动态生成：字段声明在 types.go，取值与图标路径在 server_web.go
+    # ntfy 已废弃（由 chuanyan 替代），仓库仅留作兼容性测试，不再作为改造对象
     "ntfy": dict(html="web/index.html", static="web/public/static/images",
                  mf=["server/types.go", "server/server_web.go"], sw=None),
+    # 传言（chuanyan）：ntfy 的替代品；manifest 静态提供，SW 由 vite-plugin-pwa generateSW 产出
+    "chuanyan": dict(html="web/index.html", static="web/public",
+                     mf="web/public/manifest.webmanifest", sw=None),
     # head 写在 nuxt.config.ts 的 app.head（TS 对象语法）；manifest link 由 @vite-pwa/nuxt 注入
     "bili-history": dict(html="web/nuxt.config.ts", static="web/public",
                          mf="web/nuxt.config.ts", sw=None,
@@ -66,7 +70,7 @@ REPOS: dict[str, dict] = {
     "yuexi": dict(html="internal/handler/template/layout.html", static=None,
                   mf="internal/handler/static/manifest.json",
                   sw="internal/handler/static/sw.js",
-                  icons_dynamic="main.go"),  # 图标由 Go 运行时绘制，无磁盘文件
+                  icons_dynamic="cmd/yuexi/main.go"),  # 图标由 Go 运行时绘制，无磁盘文件
     "huozhi": dict(html="web/src/app.html", static="web/static",
                    mf="web/vite.config.ts", sw=None),
     "qiansi": dict(html="web/index.html", static="web/public",

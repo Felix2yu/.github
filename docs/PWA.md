@@ -163,7 +163,8 @@
 | 幕间 mujian | SvelteKit | 手写模板 | ● | ● | ● | ● |
 | 吾身 diarum | SvelteKit | vite-pwa | ● | ● | ● | ● |
 | 图切 tuqie | React+Vite | 手写 | ● | ● | ● | ● |
-| ntfy | React+Vite | vite-pwa(inject) | ● | ● | ● | ● |
+| ntfy（已废弃，兼容测试保留） | React+Vite | vite-pwa(inject) | ● | ● | ● | ● |
+| 传言 chuanyan（替代 ntfy） | React+Vite | vite-pwa | ● | ● | ● | ● |
 | 拾帧集 bili-history | Nuxt 3 | vite-pwa | ● | ● | ● | ● |
 | 青野集 qingye | SvelteKit | vite-pwa | ● | ● | ● | ● |
 | 流霞 liuxia | Go+原生 | Go 生成 | ● | ● | ● | ● |
@@ -183,6 +184,7 @@
 - **月汐**：七件图标资产由 Go 运行时动态绘制（无磁盘文件），路由覆盖与契约一致。
 - **流霞 / 图切 / 月汐**：manifest 路径保留 `/manifest.json`，但以 `application/manifest+json` 显式响应（见第三节，合规）。
 - **ntfy**：manifest 由 Go `handleWebManifest` 动态生成，screenshots 复用应用图标（上游行为，保留）。
+- **传言（chuanyan）**：ntfy 的替代品，仓库保留 ntfy 仅作兼容性测试。manifest 为 `web/public/manifest.webmanifest` 静态文件；SW 由 vite-plugin-pwa `generateSW` 产出，预缓存壳与图标、`/api/v1/**` GET NetworkFirst（5s 超时、200 条/7 天）、`/file/**` CacheFirst（100 条/30 天）；`/auth/me` 离线/超时改用本地缓存用户（仅 401/403 与登出清除）。
 - **飞檄**：手写 `public/sw.js` 只 precache 本次构建的壳与静态资源，`/api`、`/front`、`/ping`、`/badge` 既不缓存也不做导航回落之外的兜底 —— 满足第四节的行为契约，但**不承诺离线**（断网时是上一次构建的空壳加空态）。`.webmanifest` 的 MIME 由 Go 显式给出（`mime.TypeByExtension` 不认这个扩展名）。
 - **流霞**：`icon-maskable-*.png` 与 `icon-*.png` 是同一份字节 —— 合规。§一.1 禁的是复用「带圆角/透明」的图，而流霞的源图本身就是满幅不透明（alpha 最小值 255），太阳主体最远角点距中心 102px，远在 80% 安全圆（205px）之内，再出一份只会是重复字节。
 - **司寤 / 观复**：按 §四登记 `sw_none`。司寤的理由写在其 `docs/architecture.md`（告警走 ntfy/bark 直达手机，控制台是桌面产物）；观复是自托管面板，离线时够不到数据源。豁免只覆盖 SW 一层，§一~三 仍要绿。
