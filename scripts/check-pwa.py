@@ -98,6 +98,18 @@ REPOS: dict[str, dict] = {
     "guanfu": dict(html="web/src/app.html", static="web/static",
                    mf="web/static/manifest.webmanifest", sw=None,
                    sw_none=True, sw_note="自托管面板，离线时无内容可服务"),
+    # 以下 4 个同样是有前端的 Go 项目，此前未登记进本表（导致口径只有 17 个）。
+    # 现状均未达到 PWA 契约，登记为待修项以便脚本如实暴露缺口：
+    # 风月 / 游履只有 manifest 与部分图标，无 SW；QBHive 明确不做 PWA（见 docs/review-2026-10-26.md）；
+    # whoami 为 Go html/template 服务端渲染页，无 manifest/图标/SW（既有决策不做 PWA）。
+    "fengyue": dict(html="web/index.html", static="web/public",
+                    mf="web/public/brand/site.webmanifest", sw=None),
+    "youlv": dict(html="web/index.html", static="web/public",
+                  mf="web/public/manifest.webmanifest", sw=None),
+    "qbhive": dict(html="web/static/index.html", static="web/static",
+                   mf="web/static/manifest.json", sw=None),
+    "whoami": dict(html="internal/web/templates/index.html.tmpl", static=None,
+                   mf=None, sw=None),
 }
 
 ASSETS = ["favicon.ico", "favicon.svg", "icon-192.png", "icon-512.png",

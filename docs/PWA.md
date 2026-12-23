@@ -195,7 +195,7 @@
 - **司寤**：head 补 iOS meta 五条与 `icon-192` 声明并按契约排序（theme-color → manifest → iOS meta → ico → svg → 192 → apple-touch）；`site.webmanifest` 补 `id` / `lang` / `dir` / `scope` 与推荐项。其 `favicon.ico` 内嵌 16/32/**64** 三档（预设产出的是 16/32/48），故 `sizes` 按真实尺寸声明而非照抄模板。
 - **牵丝**：`apple-touch-icon.png` 原四角残留 1789/32400（5.5%）透明像素，iOS 会渲染成黑底。用 `--mask-mode fill` 从 `icon-512.png` 重出满幅版（主体 66×117，与按比例的 66×116 一致）——**没有**改用现成的 maskable 图，因为牵丝的 maskable 是内缩过的（主体 161×280 对 189×330），直接拿来会让主屏 logo 小一圈。
 
-> 本表之前的一版「基线表」（含多处 ◐/○）记录的是整改前状态，历史差异见 `PWA支持现状审计.md` §六整改记录。RSSRob / WebMonitor / QBHive / whoami / healthchecks 明确不做 PWA，不在本表范围。
+> 本表之前的一版「基线表」（含多处 ◐/○）记录的是整改前状态，历史差异见 `PWA支持现状审计.md` §六整改记录。2026-12-23 起 `scripts/check-pwa.py` 登记口径扩至工作区全部 21 个有前端 Go 项目：`fengyue`、`youlv`、`qbhive`、`whoami` 亦已登记并如实显示为待修（前两者仅 Manifest、无 SW；后两者既有决策不做 PWA）。
 
 ---
 
