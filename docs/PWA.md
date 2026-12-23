@@ -178,6 +178,7 @@
 | 观复 guanfu | SvelteKit SPA | 登记不挂（`sw_none`） | ● | ● | ● | — |
 | 风月 fengyue | React+Vite+Go | vite-pwa | ● | ● | ● | ● |
 | 游履 youlv | React+Vite+Go | vite-pwa | ● | ● | ● | ● |
+| QBHive qbhive | Go+原生 JS | 手写壳缓存 SW | ● | ● | ● | ● |
 
 **脚注（不构成缺口）**
 
@@ -189,6 +190,7 @@
 - **传言（chuanyan）**：ntfy 的替代品，仓库保留 ntfy 仅作兼容性测试。manifest 为 `web/public/manifest.webmanifest` 静态文件；SW 由 vite-plugin-pwa `generateSW` 产出，预缓存壳与图标、`/api/v1/**` GET NetworkFirst（5s 超时、200 条/7 天）、`/file/**` CacheFirst（100 条/30 天）；`/auth/me` 离线/超时改用本地缓存用户（仅 401/403 与登出清除）。
 - **风月（fengyue）**：补 `favicon.ico`/`favicon.svg` 与 maskable 图标（主体缩至 80% 安全圆、`#171713` 满幅底），manifest 补 `id`/`lang`/`dir`/`scope`/maskable，head 按契约补全；SW 由 vite-plugin-pwa `generateSW` 产出，预缓存 16 条（壳、图标与 hashed 资源），`/api/*` GET NetworkFirst 5s（200 条/7 天，排除 SSE 与图片路径），封面/图片 CacheFirst（200 条/30 天）；Go 静态服务显式设置 `no-cache`/`immutable` 与 `.webmanifest` MIME。
 - **游履（youlv）**：manifest 补 `id`/`dir`，head 补 iOS/Android meta 与 `icon-192`；SW 由 vite-plugin-pwa `generateSW` 产出，预缓存 15 条，`/api/*` GET NetworkFirst 5s（200 条/7 天，排除 CSV 导出），导航回落 `/index.html` 并 deny `/api`、`/healthz`。离线只读，写操作需联网。
+- **QBHive（qbhive）**：补 `favicon.svg`、`icon-maskable-192.png` 与满幅不透明位图，manifest 补 `id`/`dir`/maskable，head 按契约补全；由于是 Go 直出原生静态页（无 bundler），按 `pwa-preset/sw-template.js` 的版本化/清理/超时回落契约手写 `web/static/sw.js`，由 Go 按 `web/static` 内容指纹注入构建版本（`/sw.js` 与 `/manifest.json` 由 Go 显式响应，后者为 `application/manifest+json`）。SW 预缓存 14 条壳资源（`/`、`/index.html`、CSS/JS、图标、manifest），导航与静态请求 8s 超时、离线回落缓存的壳，**不缓存任何 `/api/` 响应**（管理台实时数据且受 `QBHIVE_TOKEN` 保护，避免旧数据冒充实时与登出后泄露）；前端接口统一 8s 超时并显示「离线」状态与加载失败提示。
 - **飞檄**：手写 `public/sw.js` 只 precache 本次构建的壳与静态资源，`/api`、`/front`、`/ping`、`/badge` 既不缓存也不做导航回落之外的兜底 —— 满足第四节的行为契约，但**不承诺离线**（断网时是上一次构建的空壳加空态）。`.webmanifest` 的 MIME 由 Go 显式给出（`mime.TypeByExtension` 不认这个扩展名）。
 - **流霞**：`icon-maskable-*.png` 与 `icon-*.png` 是同一份字节 —— 合规。§一.1 禁的是复用「带圆角/透明」的图，而流霞的源图本身就是满幅不透明（alpha 最小值 255），太阳主体最远角点距中心 102px，远在 80% 安全圆（205px）之内，再出一份只会是重复字节。
 - **司寤 / 观复**：按 §四登记 `sw_none`。司寤的理由写在其 `docs/architecture.md`（告警走 ntfy/bark 直达手机，控制台是桌面产物）；观复是自托管面板，离线时够不到数据源。豁免只覆盖 SW 一层，§一~三 仍要绿。
@@ -199,7 +201,7 @@
 - **司寤**：head 补 iOS meta 五条与 `icon-192` 声明并按契约排序（theme-color → manifest → iOS meta → ico → svg → 192 → apple-touch）；`site.webmanifest` 补 `id` / `lang` / `dir` / `scope` 与推荐项。其 `favicon.ico` 内嵌 16/32/**64** 三档（预设产出的是 16/32/48），故 `sizes` 按真实尺寸声明而非照抄模板。
 - **牵丝**：`apple-touch-icon.png` 原四角残留 1789/32400（5.5%）透明像素，iOS 会渲染成黑底。用 `--mask-mode fill` 从 `icon-512.png` 重出满幅版（主体 66×117，与按比例的 66×116 一致）——**没有**改用现成的 maskable 图，因为牵丝的 maskable 是内缩过的（主体 161×280 对 189×330），直接拿来会让主屏 logo 小一圈。
 
-> 本表之前的一版「基线表」（含多处 ◐/○）记录的是整改前状态，历史差异见 `PWA支持现状审计.md` §六整改记录。2026-12-23 起 `scripts/check-pwa.py` 登记口径扩至工作区全部 21 个有前端 Go 项目：`fengyue`、`youlv` 已完成 PWA 补齐（脚本 19 全绿）；`qbhive`、`whoami` 既有决策不做 PWA，登记为 2 个待修项。
+> 本表之前的一版「基线表」（含多处 ◐/○）记录的是整改前状态，历史差异见 `PWA支持现状审计.md` §六整改记录。2026-12-23 起 `scripts/check-pwa.py` 登记口径扩至工作区全部 21 个有前端 Go 项目：`fengyue`、`youlv`、`qbhive` 已完成 PWA 补齐（脚本 20 全绿）；`whoami` 既有决策不做 PWA，为唯一待修项。
 
 ---
 
