@@ -50,8 +50,12 @@ REPOS: dict[str, dict] = {
                   mf="web/public/manifest.json", sw="web/public/sw.js",
                   sw_exempt=["缓存名未版本化", "条目上限"]),
     # manifest 由 Go 动态生成：字段声明在 types.go，取值与图标路径在 server_web.go
+    # ntfy 已废弃（由 chuanyan 替代），仓库仅留作兼容性测试，不再作为改造对象
     "ntfy": dict(html="web/index.html", static="web/public/static/images",
                  mf=["server/types.go", "server/server_web.go"], sw=None),
+    # 传言（chuanyan）：ntfy 的替代品；manifest 静态提供，SW 由 vite-plugin-pwa generateSW 产出
+    "chuanyan": dict(html="web/index.html", static="web/public",
+                     mf="web/public/manifest.webmanifest", sw=None),
     # head 写在 nuxt.config.ts 的 app.head（TS 对象语法）；manifest link 由 @vite-pwa/nuxt 注入
     "bili-history": dict(html="web/nuxt.config.ts", static="web/public",
                          mf="web/nuxt.config.ts", sw=None,
@@ -66,7 +70,7 @@ REPOS: dict[str, dict] = {
     "yuexi": dict(html="internal/handler/template/layout.html", static=None,
                   mf="internal/handler/static/manifest.json",
                   sw="internal/handler/static/sw.js",
-                  icons_dynamic="main.go"),  # 图标由 Go 运行时绘制，无磁盘文件
+                  icons_dynamic="cmd/yuexi/main.go"),  # 图标由 Go 运行时绘制，无磁盘文件
     "huozhi": dict(html="web/src/app.html", static="web/static",
                    mf="web/vite.config.ts", sw=None),
     "qiansi": dict(html="web/index.html", static="web/public",
@@ -94,6 +98,18 @@ REPOS: dict[str, dict] = {
     "guanfu": dict(html="web/src/app.html", static="web/static",
                    mf="web/static/manifest.webmanifest", sw=None,
                    sw_none=True, sw_note="自托管面板，离线时无内容可服务"),
+    # 以下 4 个同样是有前端的 Go 项目，此前未登记进本表（导致口径只有 17 个）。
+    # 风月 / 游履 / QBHive 已补齐 PWA（风月、游履走 vite-plugin-pwa，由 package.json 声明；
+    # QBHive 为原生静态页 + 手写壳缓存 SW，明确不缓存 /api/ 响应）；
+    # whoami 为 Go html/template 服务端渲染页，无 manifest/图标/SW（既有决策不做 PWA），仍待修。
+    "fengyue": dict(html="web/index.html", static="web/public",
+                    mf="web/public/brand/site.webmanifest", sw=None),
+    "youlv": dict(html="web/index.html", static="web/public",
+                  mf="web/public/manifest.webmanifest", sw=None),
+    "qbhive": dict(html="web/static/index.html", static="web/static",
+                   mf="web/static/manifest.json", sw="web/static/sw.js"),
+    "whoami": dict(html="internal/web/templates/index.html.tmpl", static=None,
+                   mf=None, sw=None),
 }
 
 ASSETS = ["favicon.ico", "favicon.svg", "icon-192.png", "icon-512.png",
