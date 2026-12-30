@@ -104,4 +104,6 @@ CI 层面：`shenshi` 的 `ci.yml` 直接 `./scripts/build.sh` 作为 UI 冒烟�
 
 ## 六、豁免
 
-`GoldPrice`（Swift）、`ntfyx`（`build-app.sh`）是 fork / 上游跟踪仓，不套用本文。
+`ntfyx`（`build-app.sh`）是 fork / 上游跟踪仓，不套用本文；`GoldPrice` 的构建脚本在仓库根
+（`build.sh`，不走 `scripts/build.sh` 约定，已按 Swift 基线纳管）；`juanshu/scripts/build.sh`
+已按本文补齐首行、`set -euo pipefail`、`ROOT` 定位与 `step()`/`die()` 日志函数。

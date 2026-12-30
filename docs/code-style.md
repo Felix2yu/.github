@@ -188,10 +188,12 @@ python3 scripts/sync-format-baseline.py --check   # 内容是否与模板一致
 
 ## 七、例外
 
-- **仅登记未 checkout 的 fork 仓**（`GoldPrice`、`healthchecks`）不套用：改这些文件会在 merge 上游时变成冲突。
-  `ntfy`、`ntfyx`、`Manping`、`顾曲` 自 2026-12 起纳入（模板随同步脚本分发；`Manping` 的 `.gitattributes`
-  含自有 linguist 规则，登记在 `format_keep` 中保留原样）。
+- **仅登记未 checkout 的 fork 仓**（`healthchecks`）不套用：改这些文件会在 merge 上游时变成冲突。
+  `ntfy`、`ntfyx`、`Manping` 以及自研 Swift 仓自 2026-12 起纳入（模板随同步脚本分发；`Manping` 的
+  `.gitattributes` 含自有 linguist 规则，登记在 `format_keep` 中保留原样）。`GoldPrice` 自 2026-12-30 起
+  按自研 Swift 仓纳管（不再按未 checkout 的 fork 跳过）。
 - **非 Go 仓**（RSSRob 是 Python、WebMonitor 是纯前端）不写 `.golangci.yml`；非 Swift 仓不写 `.swift-format`。
-- **Swift 仓登记**：`ntfyx`、`Manping`、`顾曲` 均已在 `check-repo-baseline.py` 的 `REPOS` 登记
+- **Swift 仓登记**：`ntfyx`、`Manping`、`顾曲`、`juanshu`、`chuanyanX`、`huaxing`、`liuying`、
+  `qBittorrentX`、`zhongmiao`、`GoldPrice` 已在 `check-repo-baseline.py` 的 `REPOS` 登记
   `lang="swift"`，同步脚本会自动分发 `.swift-format`。新增 Swift 仓时同样先登记再跑
   `python3 scripts/sync-format-baseline.py <仓库名>`。

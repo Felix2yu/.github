@@ -159,12 +159,17 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 | ntfy | 上游平铺（`main.go` 在根，`server/`·`web/` 随上游） | web/·上游 Vue | 根（上游 Dockerfile，P2 补基镜 pin/TZ/HEALTHCHECK） | ✓ 2026-12 P2 纳管（布局保留上游，见下） |
 | ntfyx / Manping | Swift 客户端（`Package.swift`） | 无 | 无 | ✓ 2026-12 P2 纳管（`NO_DOCKER` 豁免 docker 目标） |
 | 顾曲 | Swift 客户端（XcodeGen：`project.yml` + `Guqu.xcodeproj`） | 无 | 无 | ✓ 2026-12-30 纳管（`NO_DOCKER` 豁免 docker 目标；自建 build.yml） |
-| GoldPrice | Swift | 无 | 无 | ✖ 仅登记（未 checkout） |
+| chuanyanX | Swift 客户端（SwiftPM：`Package.swift`） | 无 | 无 | ✓ 2026-12-30 纳管（ntfyx 继任者；Yams + GRDB） |
+| huaxing / liuying / qBittorrentX | Swift 客户端（`Package.swift`，含 App 子包、分享扩展或菜单栏） | 无 | 无 | ✓ 2026-12-30 纳管 |
+| zhongmiao | Swift 应用（XcodeGen：`project.yml`，iOS / macOS 双端 + `Packages/ZhongmiaoCore`） | 无 | 无 | ✓ 2026-12-30 纳管 |
+| juanshu | Swift 应用（XcodeGen：`project.yml` + 三个本地包） | 无 | 无 | ✓ 2026-12-30 纳管 |
+| GoldPrice | Swift 菜单栏应用（`Sources/` + `build.sh`） | 无 | 无 | ✓ 2026-12-30 从 fork 更正为自研 Swift 仓 |
 
 **当前统计（2026-12 P2 刷新）**：Go 布局 根 + `cmd/`×20 / 平铺×2（liuying-engine、
 docker-db-auto-backup）+ 上游平铺×1（ntfy）；前端命名 web/×18（含 qbhive `web/static` 与
 ntfy 上游 `web/`）/ frontend×1（WebMonitor，待其批次）/ 无×5（liuxia、whoami、yuexi、
-liuying-engine、docker-db-auto-backup）/ Swift 客户端×4（ntfyx、Manping、顾曲、GoldPrice）；compose 后缀 **.yaml 已清零**；
+liuying-engine、docker-db-auto-backup）/ Swift 客户端×10（ntfyx、Manping、顾曲、juanshu、chuanyanX、
+huaxing、liuying、qBittorrentX、zhongmiao、GoldPrice）；compose 后缀 **.yaml 已清零**；
 降权已全部收口到公共基镜（alpine 3.24 系 + mujian 走 debian 版；huozhi 另保留生成 JWT
 的 entrypoint）；缺 .dockerignore 仅剩 liuying-engine（CLI 型、无 Dockerfile，不适用）。
 
@@ -181,6 +186,9 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 > `ntfyx`/`Manping` 为 Swift Package 标准布局，登记 `lang=swift`、`NO_DOCKER` 豁免 `docker` 目标，
 > 并随 `sync-format-baseline.py` 获得 `.swift-format` 格式基线。`顾曲` 为自研 SwiftUI 客户端
 > （XcodeGen 工程，无 Go/Web 前端），同样登记 `lang=swift` 并按 Swift 基线纳管。
+> 2026-12-30 同批纳管 `chuanyanX`（SwiftPM，`ntfyx` 的继任者）、`huaxing`、`liuying`、
+> `qBittorrentX`（均为 SwiftPM，部分含 App 子包 / 分享扩展）、`zhongmiao`、`juanshu`（XcodeGen）
+> 与 `GoldPrice`（AppKit 菜单栏应用，从 `lang=python` + `fork=True` 更正为自研 Swift 仓）。
 > `docker-db-auto-backup` 的根全平铺属 CLI 型，暂按可接受处理。
 
 ### 迁移批次路线图
@@ -194,7 +202,7 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 | 第 4 批 ✓ 2026-10-17 | zhichang、qbhive、liuxia、whoami | deploy/ 回收；补 .dockerignore；compose 改名+entrypoint 移位；whoami 轻量收尾。liuxia 是本批唯一需 cmd 化的根平铺仓；whoami 曾被误登记为 fork，已更正 |
 | 2026-12 P2 ✓ | yuexi、ntfy、ntfyx、Manping、liuying-engine | yuexi 根 `main.go` 等迁入 `cmd/yuexi`；ntfy 补 `/healthz` + Makefile 七目标 + 卫生基线 + Go 1.27 + dependabot labels；ntfyx/Manping 补 Makefile / 格式基线 / 卫生 / AGENTS.md；登记名 `bili-dl` 更正为 `liuying-engine` |
 | 剩余 | — | 已清零（2026-12 P2） |
-| 豁免 | healthchecks、GoldPrice | fork/上游跟踪，工作区未 checkout，仅登记 |
+| 豁免 | healthchecks | fork/上游跟踪，工作区未 checkout，仅登记 |
 | 明确不做 | 全部 | module path 统一改名（独立后续 PR，按仓库逐个）；web/embed.go 变体回改 |
 | 已落地的检查 | .github | `scripts/check-embed.py`：前端交付形态（声称↔实现、stage→embed 位、.gitkeep、Docker COPY、例外登记），2026-12-06 起接入本文明细与 README 契约表 |
 

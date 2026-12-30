@@ -91,9 +91,33 @@ REPOS: dict[str, dict] = {
         lang="swift",
         ci_exempt="Swift 客户端（xcode-27 runner，自建 build.yml），无 Go/Web reusable 入口",
     ),
+    # 化形：SwiftPM 引擎 + CLI + SwiftUI App（xcode-27 runner，自建 ci.yml）
+    "huaxing": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（xcode-27 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
+    # 留影：SwiftPM 菜单栏应用 + 分享扩展（xcode-27 runner，自建 ci.yml）
+    "liuying": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（xcode-27 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
+    # qBittorrentX：SwiftPM 核心包 + SwiftUI App 子包（xcode-27 runner，自建 ci.yml）
+    "qBittorrentX": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（xcode-27 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
+    # 众妙：XcodeGen 工程（iOS/macOS）+ ZhongmiaoCore 包（xcode-27 runner，自建 ci.yml）
+    "zhongmiao": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（xcode-27 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
+    # GoldPrice：自研维护的 Swift 菜单栏金价监控（由 fork 演化为自研仓，按 Swift 基线纳管）
+    "GoldPrice": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（macos-15 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
     # 仅存在于登记表、工作区未 checkout 的 fork / 第三方：README 与 LICENSE 沿用上游
     "healthchecks": dict(lang="python", fork=True),
-    "GoldPrice": dict(lang="python", fork=True),
 }
 
 DEPENDABOT_EXPECTED = {

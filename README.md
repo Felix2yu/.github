@@ -538,17 +538,18 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
    **不要为了迎合脚本改掉一个更好的实现**（这事儿发生过：有人为满足「换缓存名」检查，
    差点把按构建名单精确增删缓存的等价实现改坏）。
 
-### 现状快照（2026-12-19，P2 后）
+### 现状快照（2026-12-30 刷新）
 
 | 报告 | 结论 |
 |---|---|
 | PWA 契约 | 16 个登记仓库 16/16 通过（`check-pwa.py`）；位图深度校验因缺 Pillow 跳过，`*` 项仅查文件存在 |
 | 容器镜像 | 24 个仓库 24/24 全绿（含 ntfy：基镜 pin `alpine:3.24` + `TZ` + `HEALTHCHECK /healthz`） |
-| 仓库基线 | 30 个登记仓库（含 2026-12-30 新增 `顾曲` 全绿）；其余待修为 GitHub 侧标签缺失（`ntfyx`/`Manping`/`fengyue`/`liuying-engine`）与 `ntfy` 上游 merge 中状态；`healthchecks`/`GoldPrice` 等未 checkout 显示 `--` |
-| 仓库卫生 | `--all` 26 个仓库 25/25 全绿（`ntfy` 上游 merge 中暂 NG，其余全绿；`EXEMPT` 已清空，`顾曲` 已纳入） |
-| 格式基线 | `sync-format-baseline.py --check` 全部一致（2026-12-30 跨仓分发 31 处：各仓 `.editorconfig`、`ntfyx`/`Manping`/`顾曲` 的 `.swift-format`、`whoami/.golangci.yml`） |
+| 仓库基线 | 35 个登记仓库 34 个全绿（含 2026-12-30 新增 `juanshu`、`chuanyanX`、`huaxing`、`liuying`、`qBittorrentX`、`zhongmiao` 与更正为 Swift 的 `GoldPrice`）；唯一待修为 `ntfy`（上游 v2.38.4 merge 中，`web/package.json` 冲突）；各仓标签已补齐；`healthchecks` 未 checkout 显示 `--`（`--all` 共 36 个） |
+| 仓库卫生 | `--all` 33 个仓库 32/33 全绿（`ntfy` 上游 merge 中暂 NG，其余全绿；`EXEMPT` 已清空；10 个 Swift 仓全部纳入） |
+| 格式基线 | `sync-format-baseline.py --check` 全部一致（2026-12-30 两批分发：各仓 `.editorconfig`、10 个 Swift 仓的 `.swift-format`、`whoami/.golangci.yml`） |
 | CPU 指令集 | 18 个仓库 0 提示（`--build` 产物扫描未在本机执行） |
 | HTTP 契约 | 22 个 HTTP 仓库全部注册 `/healthz`（含 fork ntfy，旧 `/v1/health` 保留别名）；A 层与老项目 4xx/5xx 错误脱敏；全部 Go 仓库 1.27（含 ntfy）；`AGENTS.md` 齐备；应用配置 env `<APP>_` 前缀并保留旧名兼容回退 |
 | 构建 / 前端 | `check-embed.py` 23/23 通过；`check-pm-blocks.sh` 全过；`check-reusable-inputs.py` 需 `pyyaml`（本机缺，未跑） |
 
-> 2026-12-30：新增 Swift 格式基线（`templates/swift-format.json` → `.swift-format`，契约见 `docs/code-style.md` 第五节），`templates/editorconfig` 增补 `[*.swift]` 4 空格；已完成跨仓分发（31 处写入，`--check` 全部一致）。`顾曲` 登记 `lang="swift"`（`REPOS` / `NO_DOCKER`），补齐 `AGENTS.md`、`LICENSE`、`.github/dependabot.yml`、`.github/workflows/build.yml`、`Makefile` 与 `.gitignore` 基线块，基线与卫生自检均全绿。
+> 2026-12-30：新增 Swift 格式基线（`templates/swift-format.json` → `.swift-format`，契约见 `docs/code-style.md` 第五节），`templates/editorconfig` 增补 `[*.swift]` 4 空格；已完成跨仓分发（`--check` 全部一致）。`顾曲` 登记 `lang="swift"`（`REPOS` / `NO_DOCKER`），补齐 `AGENTS.md`、`LICENSE`、`.github/dependabot.yml`、`.github/workflows/build.yml`、`Makefile` 与 `.gitignore` 基线块，基线与卫生自检均全绿。
+> 同日随后补齐全部 Swift 项目：`juanshu`、`chuanyanX`、`huaxing`、`liuying`、`qBittorrentX`、`zhongmiao` 登记 `lang="swift"`，`GoldPrice` 从 `lang="python"` / `fork=True` 更正为自研 Swift 仓；七个仓补齐缺失的 `AGENTS.md`、`LICENSE`、`Makefile`（`dev`/`lint`/`fmt` 等目标）、`.github/dependabot.yml`、`.gitignore` 基线块与格式基线文件，并在 GitHub 创建 `dependencies` 标签，`juanshu/scripts/build.sh` 按构建脚本约定修正。10 个 Swift 仓现全部通过基线与卫生自检。

@@ -271,8 +271,9 @@ xcuserdata/
 5. **密钥 / 签名文件永远不靠「记得删」**：`.env`、`secrets/`、`*.p8`、
    `*.mobileprovision` 一旦入库，历史里就永远留着；忽略规则是最后一道闸。
 6. **fork 仓库按登记套用最小基线块**（见第七节）：`ntfy`、`ntfyx`、`Manping` 已对齐本块，
-   合并上游时保留这些定制；仅登记未 checkout 的 `healthchecks`、`GoldPrice` 不套用。
-   自研 Swift 仓 `顾曲` 同样按本块补齐。
+   合并上游时保留这些定制；仅登记未 checkout 的 `healthchecks` 不套用。
+   自研 Swift 仓（`顾曲`、`juanshu`、`chuanyanX`、`huaxing`、`liuying`、`qBittorrentX`、`zhongmiao`、
+   `GoldPrice`）同样按本块补齐。
 
 > 例外：`.cursorrules`、`AGENTS.md`、`CLAUDE.md` 这类**单文件**约定通常是想共享的，
 > 不在本规则范围内。判断标准：这个文件是给我自己看的，还是给协作者看的。
@@ -285,7 +286,7 @@ xcuserdata/
 
 ## 七、fork / 第三方仓库
 
-`healthchecks`、`GoldPrice` 这类以跟踪上游为主、且本工作区未 checkout 的仓库仅登记在
+`healthchecks` 这类以跟踪上游为主、且本工作区未 checkout 的仓库仅登记在
 脚本表中：README / LICENSE 沿用上游即可，不参与本仓群契约，脚本默认跳过（`--all` 可见）。
 
 2026-12 P2 起，工作区内的 fork 仓（**`apprise` 除外**）也已纳入契约治理：
@@ -303,6 +304,16 @@ xcuserdata/
   `.gitignore` 基线块、`Makefile` 统一目标、`.editorconfig` / `.gitattributes` / `.swift-format`
   与自建 `build.yml`（`xcode-27` runner）；`NO_DOCKER` 豁免 `docker` 目标，`ci_exempt` 登记
   「XcodeGen + xcode-27 runner，无 Go/Web reusable 入口」。
+- **其余 7 个 Swift 仓**（2026-12-30 同批纳管）：`juanshu`（卷舒，XcodeGen + 三个本地包）、
+  `chuanyanX`（传言，`ntfyx` 的继任者，SwiftPM + Yams/GRDB）、`huaxing`（化形，SwiftPM + App 子包）、
+  `liuying`（留影，SwiftPM + 分享扩展）、`qBittorrentX`（qb 客户端，SwiftPM 核心包 + App 子包）、
+  `zhongmiao`（众妙，XcodeGen iOS/macOS 双端 + ZhongmiaoCore）、`GoldPrice`（菜单栏金价监控，
+  从「`lang=python`、`fork=True`」更正为 `lang="swift"` 的自研仓）。统一补齐：`REPOS` 登记与
+  `ci_exempt`（均自建 CI）、`NO_DOCKER` 豁免 `docker` 目标、`.editorconfig` / `.gitattributes` /
+  `.swift-format`、`AGENTS.md`、`LICENSE`、`Makefile`（七目标去 docker，含 `dev`/`lint`/`fmt`）、
+  缺失的 `.github/dependabot.yml` 与 `.gitignore` 基线块，并创建 GitHub `dependencies` 标签。
+  `juanshu/scripts/build.sh` 按 `build-script.md` 补齐 `#!/usr/bin/env bash`、`set -euo pipefail`、
+  `ROOT` 定位、`step()`/`die()` 日志函数。
 - **`ntfy` 不再走 `EXEMPT` 卫生豁免**：`check-repo-hygiene.py` 的 `EXEMPT` 已清空。
 
 > `whoami` 早先被归入此类，2026-10-16 经确认为**自研仓库**（只是早期借鉴了上游
