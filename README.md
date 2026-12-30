@@ -28,14 +28,16 @@ Felix2yu/.github/
 │   ├── project-structure.md   项目结构（目录树 / 职责 / 差异矩阵 / 迁移 SOP）
 │   ├── release.md             发布规范（版本注入 / tag / CHANGELOG）
 │   ├── build-script.md        构建脚本（build.sh 骨架 / 工具链解析 / 产物内嵌）
-│   ├── code-style.md          格式基线（editorconfig / gitattributes / golangci）
+│   ├── code-style.md          格式基线（editorconfig / gitattributes / golangci / swift-format）
 │   ├── makefile.md            命令入口（七目标 build/dev/test/lint/fmt/docker/clean）
 │   └── cpu-baseline.md        CPU 指令集基线（CGO 编译环境 / AVX 门控 / 基线实测值）
-├── templates/                 格式基线 / 新项目脚手架的来源（格式三件套由 sync 脚本分发，禁手改）
+├── templates/                 格式基线 / 新项目脚手架的来源（格式模板由 sync 脚本分发，禁手改）
 │   ├── AGENTS.md              Go 服务 AGENTS.md 模板（目录 / 命令 / HTTP 契约 / 5xx 脱敏）
+│   ├── AGENTS.swift.md        Swift 客户端 AGENTS.md 模板（目录 / 命令 / 并发 / 强解包约定）
 │   ├── editorconfig
 │   ├── gitattributes
-│   └── golangci.yml
+│   ├── golangci.yml
+│   └── swift-format.json      Swift 格式化 + lint 基线（swift-format 配置）
 ├── preset/
 │   └── dependabot.yml         组织统一的依赖更新配置模板（整份覆盖，别手改副本）
 ├── pwa-preset/                PWA 预设：图标生成器、head 片段、manifest / SW 模板
@@ -503,7 +505,7 @@ PWA 之外还有一批东西同样是「跨仓库契约」——放进任何一�
 | 仓库卫生 | [`docs/repo-baseline.md`](docs/repo-baseline.md) 第六节 | `python3 scripts/check-repo-hygiene.py` | AI Agent 目录、编辑器状态与密钥混进版本库，review 被噪音淹没 |
 | 构建脚本 | [`docs/build-script.md`](docs/build-script.md) | `python3 scripts/check-repo-hygiene.py`（build.sh 列） | 每仓一套方言，换台机器或过三个月就得重读一遍 |
 | 命令入口 | [`docs/makefile.md`](docs/makefile.md) | `python3 scripts/check-repo-hygiene.py`（Make 列） | 同上一行：`make build` 在 A 仓能用、B 仓不存在 |
-| 格式基线 | [`docs/code-style.md`](docs/code-style.md) | `python3 scripts/check-repo-hygiene.py`（格式列）+ `scripts/sync-format-baseline.py --check` | 缩进与换行靠自觉；CRLF 进仓库后脚本报 `bad interpreter`、`go:embed` 哈希漂移；Go 侧一行 lint 都没有 |
+| 格式基线 | [`docs/code-style.md`](docs/code-style.md) | `python3 scripts/check-repo-hygiene.py`（格式列）+ `scripts/sync-format-baseline.py --check` | 缩进与换行靠自觉；CRLF 进仓库后脚本报 `bad interpreter`、`go:embed` 哈希漂移；Go 侧一行 lint 都没有；Swift 强解包与 `try!` 无人拦 |
 | 项目结构 | [`docs/project-structure.md`](docs/project-structure.md) | `python3 scripts/check-embed.py` + 该文第五节人工清单 | 目录名分裂使 CI 输入、dependabot directory、REPOS 三处重复维护同一份事实 |
 | 前端交付形态 | [`docs/frontend.md`](docs/frontend.md) 第四节 | `python3 scripts/check-embed.py` | AGENTS 写「单文件」、实现却运行时读盘；stage 拷错目录导致 embed 空壳；缺 `.gitkeep` 新克隆编译失败 |
 | 依赖更新 | [`docs/dependabot.md`](docs/dependabot.md) | 同上「依赖更新」列 | 每周十几个 PR，最后没人看；CVE 半年无人知 |
@@ -548,3 +550,5 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 | CPU 指令集 | 18 个仓库 0 提示（`--build` 产物扫描未在本机执行） |
 | HTTP 契约 | 22 个 HTTP 仓库全部注册 `/healthz`（含 fork ntfy，旧 `/v1/health` 保留别名）；A 层与老项目 4xx/5xx 错误脱敏；全部 Go 仓库 1.27（含 ntfy）；`AGENTS.md` 齐备；应用配置 env `<APP>_` 前缀并保留旧名兼容回退 |
 | 构建 / 前端 | `check-embed.py` 23/23 通过；`check-pm-blocks.sh` 全过；`check-reusable-inputs.py` 需 `pyyaml`（本机缺，未跑） |
+
+> 2026-12-30：新增 Swift 格式基线（`templates/swift-format.json` → `.swift-format`，契约见 `docs/code-style.md` 第五节），`templates/editorconfig` 增补 `[*.swift]` 4 空格。模板已更新、尚未跨仓分发：跑一次 `python3 scripts/sync-format-baseline.py` 即可恢复一致性（当前 28 处待写：各仓 `.editorconfig` + ntfyx/Manping 的 `.swift-format`）。

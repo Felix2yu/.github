@@ -177,7 +177,8 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 > **fork 仓的布局例外**：`ntfy` 保留上游平铺（`main.go` 在根、`server/` 与 `web/` 随上游），
 > 不按第 1 节重排，以免每次合并上游都冲突；其仓库契约（`/healthz`、Go 1.27、Makefile
 > 七目标、卫生基线、dependabot labels、`AGENTS.md`）自 2026-12 P2 起已对齐。
-> `ntfyx`/`Manping` 为 Swift Package 标准布局，登记 `lang=swift`、`NO_DOCKER` 豁免 `docker` 目标。
+> `ntfyx`/`Manping` 为 Swift Package 标准布局，登记 `lang=swift`、`NO_DOCKER` 豁免 `docker` 目标，
+> 并随 `sync-format-baseline.py` 获得 `.swift-format` 格式基线。
 > `docker-db-auto-backup` 的根全平铺属 CLI 型，暂按可接受处理。
 
 ### 迁移批次路线图

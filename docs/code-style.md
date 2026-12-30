@@ -2,25 +2,27 @@
 
 目录结构与构建约定见 [`project-structure.md`](project-structure.md)、
 [`build-script.md`](build-script.md)。这一份管的是**编辑器行为和静态检查**——
-仓库里那三个"谁都该有、但谁都没写"的文件。
+仓库里那几个"谁都该有、但谁都没写"的文件。
 
-## 一、三份文件与它们的来源
+## 一、文件与它们的来源
 
 模板放在本仓 [`templates/`](../templates)，各仓**内容逐字节相同**，改模板后用
 [`scripts/sync-format-baseline.py`](../scripts/sync-format-baseline.py) 一键分发：
 
 | 模板 | 落地文件 | 作用范围 |
 |---|---|---|
-| `templates/editorconfig` | `.editorconfig` | 全部仓库（含非 Go） |
+| `templates/editorconfig` | `.editorconfig` | 全部仓库（含非 Go / Swift） |
 | `templates/gitattributes` | `.gitattributes` | 全部仓库 |
 | `templates/golangci.yml` | `.golangci.yml` | 有 `go.mod` 的仓库 |
+| `templates/swift-format.json` | `.swift-format` | 登记 `lang=swift` 或含 `Package.swift` / `*.xcodeproj` 的仓库 |
 
-不许逐仓手改这三份文件——下次同步会被覆盖。要改就先改模板。
+不许逐仓手改这些文件——下次同步会被覆盖。要改就先改模板。
 
 ## 二、`.editorconfig`
 
 ```
 [*.go]           indent_style = tab     # gofmt 只认 tab
+[*.swift]        indent_size = 4        # 与 .swift-format 的 indentation 一致（Xcode 默认）
 [{Makefile,*.mk}] indent_style = tab    # recipe 必须是 tab
 [*.{md,markdown}] trim_trailing_whitespace = false   # 行尾两空格=硬换行
 [*]              charset=utf-8 / eol=lf / insert_final_newline / trim_trailing_whitespace
@@ -111,18 +113,84 @@ PR 无法推进。当前定位是**本地可跑、逐步收敛**：先让配置�
 收敛方式固定：`golangci-lint fmt` 先吃掉格式化类，然后按仓库逐条修。**不加仓库级
 `exclude-rules` 把整类规则关掉**——那样只是把噪音挪到看不见的地方。
 
-## 五、验证
+## 五、`.swift-format` 基线（Swift 仓）
+
+工具用 **Xcode 工具链自带的 `swift-format`**（`xcrun swift-format`，Swift 6.4 实测 6.4.4），
+不引 SwiftLint：后者要另装 brew 包、自带第二套规则与配置文件，两套同时存在时
+「哪个是基线」会先分叉。`swift-format` 同时承担格式化（`format`）与 lint（`lint`），
+对应 Go 侧的 `gofmt + goimports` 与 `golangci-lint`。
+
+`templates/swift-format.json` → 各 Swift 仓根 `.swift-format`（JSON，不支持注释；
+规则取舍的理由写在本节）。内容以 `xcrun swift-format dump-configuration` 的 6.4 默认值为底，
+只改三处设置、加三条规则：
+
+| 项 | 默认 | 基线 | 理由 |
+|---|---|---|---|
+| `indentation` / `tabWidth` | 2 | **4** | Xcode 默认 4 空格；顾曲、ntfyx 存量均为 4 空格。Manping 历史 2 空格，属待收敛 |
+| `lineLength` | 100 | **120** | SwiftUI 链式调用与中文注释在 100 列会频繁折行 |
+| `NeverForceUnwrap` | 关 | **开** | 强制解包崩溃是 Swift 最常见的线上事故，对应 Go 侧 `errcheck` 的定位 |
+| `NeverUseForceTry` | 关 | **开** | `try!` 把可恢复错误变成崩溃 |
+| `NeverUseImplicitlyUnwrappedOptionals` | 关 | **开** | `Foo!` 属性同理；新代码用 `let`/`guard`/可选绑定替代 |
+
+其余 40 条规则沿用 6.4 默认（如 `OrderedImports`、`DoNotUseSemicolons`、
+`OneVariableDeclarationPerLine`、`UseShorthandTypeNames` 等）。`OmitExplicitReturns`、
+`UseEarlyExits`、`AllPublicDeclarationsHaveDocumentation` 保持关闭——前两者是风格偏好，
+后者对存量代码噪音过大。
+
+### `rules` 是整表替换，不是增量
+
+这是移植 Go 基线时最容易踩的坑：**配置里只要出现 `rules` 字段，整张规则表就替换成
+你列出的那些，没列出的规则一律视为关闭**（不是「其余保持默认」）。实测只写三条
+`Never*` 时，ntfyx 的 `DoNotUseSemicolons` 告警从 307 条变 0——正好看着像"存量很干净"，
+实际是规则被静默关掉了。因此模板把 43 条规则全部显式列出；增删规则只改模板。
+
+### 命令
 
 ```bash
-python3 scripts/check-repo-hygiene.py     # 三份文件是否齐全
+# 在仓库根运行，自动读取 .swift-format（无需 --configuration）
+xcrun swift-format lint -r <源码目录>             # 只读检查；有告警退出码仍是 0
+xcrun swift-format lint -r --strict <源码目录>    # 告警视为错误、退出码 1（lint-strict 用）
+xcrun swift-format format -i -r <源码目录>        # 写回（make fmt）
+```
+
+源码目录按仓填写：SwiftPM 仓是 `Sources Tests`，XcodeGen 仓（顾曲）是 `Guqu GuquTests`。
+统一写 `xcrun swift-format` 而不是 `swift-format`：工具链的 `usr/bin` 不在默认 PATH 里，
+`which swift-format` / `command -v swift-format` 会返回空，旧 Makefile 里的判空分支会
+误判成「未安装」并静默跳过。
+
+### 为什么现在不接进 CI
+
+与 Go 侧同一思路：存量代码从未按基线格式化过，直接设阻断门禁只会让所有 Swift 仓变红。
+当前定位是**本地可跑、逐步收敛**：
+
+- `make lint` 保持「编译期类型检查」（`swift build` / `xcodebuild`），必须绿；
+- 格式与 lint 检查放 `lint-strict`（`xcrun swift-format lint -r --strict …`），出错就修，
+  修不动的不阻断；
+- 首次接入先跑一次 `xcrun swift-format format -i -r <源码目录>` 吃掉机械重排，属预期 diff；
+  在此基础上手动处理 `Never*` 类真实缺陷后，再把 `lint-strict` 并回 `lint`。
+
+2026-12-30 本地实测告警总量（模板配置、未格式化）：
+
+| 仓库 | 告警数 | 备注 |
+|---|---|---|
+| Manping | 105874 | 2 空格历史缩进 + 大量单行分号写法；格式化一次后预计降一个量级 |
+| ntfyx | 2131 | 4 空格，主要是 `Indentation`/`AddLines` 边角与分号 |
+| 顾曲 | 527 | 4 空格，主要是折行与 import 顺序；仅 2 条 `NeverForceUnwrap`、1 条 `NeverUseForceTry` |
+
+## 六、验证
+
+```bash
+python3 scripts/check-repo-hygiene.py     # 基线文件是否齐全（含 Swift 仓的 .swift-format）
 python3 scripts/sync-format-baseline.py --check   # 内容是否与模板一致
 ```
 
 `--check` 只比对不写；修偏差用不带参数的 `sync-format-baseline.py`。
 
-## 六、例外
+## 七、例外
 
 - **仅登记未 checkout 的 fork 仓**（`GoldPrice`、`healthchecks`）不套用：改这些文件会在 merge 上游时变成冲突。
   `ntfy`、`ntfyx`、`Manping` 自 2026-12 起纳入（模板随同步脚本分发；`Manping` 的 `.gitattributes`
   含自有 linguist 规则，登记在 `format_keep` 中保留原样）。
-- **非 Go 仓**（RSSRob 是 Python、WebMonitor 是纯前端）不写 `.golangci.yml`。
+- **非 Go 仓**（RSSRob 是 Python、WebMonitor 是纯前端）不写 `.golangci.yml`；非 Swift 仓不写 `.swift-format`。
+- **尚未登记进 `check-repo-baseline.py` 的 Swift 仓**（如顾曲）不会被同步脚本自动分发；
+  登记 `lang="swift"` 后跑一次 `python3 scripts/sync-format-baseline.py <仓库名>` 即可。

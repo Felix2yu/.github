@@ -103,9 +103,10 @@ TRACKED_ARTIFACT_PATTERNS = [
 ]
 # build.sh 的硬约定（见 docs/build-script.md 第二节）
 BUILD_PATHS = ["scripts/build.sh", "web/build.sh"]
-# 格式基线（见 docs/code-style.md）：前两个全仓都要，第三个只 Go 仓要
+# 格式基线（见 docs/code-style.md）：前两个全仓都要，后两个按语言
 FORMAT_FILES = [".editorconfig", ".gitattributes"]
 GO_FORMAT_FILE = ".golangci.yml"
+SWIFT_FORMAT_FILE = ".swift-format"
 # Makefile 必备目标（见 docs/makefile.md）。docker 可豁免（无 Dockerfile 的 CLI 仓）。
 MAKE_TARGETS = ["build", "dev", "test", "lint", "fmt", "docker", "clean"]
 MAKE_TARGETS_NO_DOCKER = [t for t in MAKE_TARGETS if t != "docker"]
@@ -188,11 +189,18 @@ def check_build_script(repo: pathlib.Path) -> tuple[str, list[str]]:
     return True, problems
 
 
-def check_format_baseline(repo: pathlib.Path) -> list[str]:
-    """三份格式基线文件是否就位（内容一致性交给 sync-format-baseline.py --check）。"""
+def check_format_baseline(repo: pathlib.Path, cfg: dict) -> list[str]:
+    """格式基线文件是否就位（内容一致性交给 sync-format-baseline.py --check）。"""
     problems = [f"缺 {name}" for name in FORMAT_FILES if not (repo / name).is_file()]
     if (repo / "go.mod").is_file() and not (repo / GO_FORMAT_FILE).is_file():
         problems.append(f"缺 {GO_FORMAT_FILE}（Go 仓）")
+    is_swift = (
+        cfg.get("lang") == "swift"
+        or (repo / "Package.swift").is_file()
+        or any(p.suffix == ".xcodeproj" for p in repo.iterdir())
+    )
+    if is_swift and not (repo / SWIFT_FORMAT_FILE).is_file():
+        problems.append(f"缺 {SWIFT_FORMAT_FILE}（Swift 仓）")
     return problems
 
 
@@ -238,7 +246,7 @@ def main() -> int:
         ignore = check_ignore_block(repo)
         arts = check_artifacts(repo)
         applies, build = check_build_script(repo)
-        fmt = check_format_baseline(repo)
+        fmt = check_format_baseline(repo, cfg)
         make = check_makefile(repo, name)
 
         rows.append((

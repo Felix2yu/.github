@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""把 templates/ 下的三份基线文件分发到工作区各仓。
+"""把 templates/ 下的基线文件分发到工作区各仓。
 
-契约见 docs/code-style.md。三份文件内容逐字节相同，各仓不自持副本，
-要改就改本仓 templates/ 再跑这个脚本。
+契约见 docs/code-style.md。基线文件内容逐字节相同，各仓不自持副本，
+要改就改本仓 templates/ 再跑这个脚本。分发规则：
+  - .editorconfig / .gitattributes：全部仓库
+  - .golangci.yml：有 go.mod 的仓库
+  - .swift-format：登记 lang=swift 的仓库，或含 Package.swift / *.xcodeproj 的仓库
 
 用法：
     python3 scripts/sync-format-baseline.py            # 写入/覆盖
@@ -26,6 +29,16 @@ TARGETS = {
     ".gitattributes": "gitattributes",
 }
 GO_TARGET = (".golangci.yml", "golangci.yml")
+SWIFT_TARGET = (".swift-format", "swift-format.json")
+
+
+def is_swift_repo(repo: Path, cfg: dict) -> bool:
+    """登记为 swift，或工程形态本身就是 Swift（Package.swift / *.xcodeproj）。"""
+    if cfg.get("lang") == "swift":
+        return True
+    if (repo / "Package.swift").is_file():
+        return True
+    return any(p.suffix == ".xcodeproj" for p in repo.iterdir())
 
 
 def load_registry() -> dict[str, dict]:
@@ -66,6 +79,7 @@ def main() -> int:
         for name, fname in TARGETS.items()
     }
     go_template = (TEMPLATES / GO_TARGET[1]).read_text(encoding="utf-8")
+    swift_template = (TEMPLATES / SWIFT_TARGET[1]).read_text(encoding="utf-8")
 
     changed: list[str] = []
     for name, cfg in sorted(repos.items()):
@@ -80,6 +94,8 @@ def main() -> int:
         files = dict(templates)
         if (repo / "go.mod").exists():
             files[GO_TARGET[0]] = go_template
+        if is_swift_repo(repo, cfg):
+            files[SWIFT_TARGET[0]] = swift_template
         # 某些仓保留了随上游/自有的部分规则（如 Manping 的 linguist 标记），登记后不覆盖
         keep = set(cfg.get("format_keep") or [])
         for fname, content in files.items():

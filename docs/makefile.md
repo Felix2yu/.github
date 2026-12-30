@@ -71,9 +71,14 @@ lint-strict: lint
 
 告警清零后，把 `lint-strict` 的内容并回 `lint` 并接进 CI。
 
+Swift 客户端同理：`lint` 保持 `swift build`（或 `xcodebuild`）的编译期类型检查，
+`lint-strict` 跑 `xcrun swift-format lint -r --strict <源码目录>`；统一用 `xcrun swift-format`
+而不是 `command -v swift-format` 判空（工具链 `usr/bin` 通常不在 PATH，会被误判未安装）。
+
 ### `fmt`
 
-改写文件（`lint` 只读，`fmt` 写）。Go 用 `gofmt -w`，前端有 prettier 的用 `pnpm exec prettier --write .`。
+改写文件（`lint` 只读，`fmt` 写）。Go 用 `gofmt -w`，前端有 prettier 的用 `pnpm exec prettier --write .`，
+Swift 用 `xcrun swift-format format -i -r <源码目录>`，配置由仓根 `.swift-format` 自动发现。
 `fmt` 之后 `git status` 应当只有源码改动，不能碰到生成物。
 
 ### `docker`

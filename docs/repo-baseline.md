@@ -32,6 +32,7 @@
 | 格式基线 | `.editorconfig` | 与 [templates/editorconfig](../templates/editorconfig) 逐字节相同 | 缩进与换行靠自觉，diff 里全是空白噪音 |
 | 格式基线 | `.gitattributes` | 与 [templates/gitattributes](../templates/gitattributes) 逐字节相同 | CRLF 进仓库：脚本报 `bad interpreter`、`go:embed` 哈希漂移 |
 | 格式基线 | `.golangci.yml` | 有 `go.mod` 的仓库才有（见 [code-style.md](code-style.md)） | Go 侧除 `go vet` 外没有任何静态检查 |
+| 格式基线 | `.swift-format` | 登记 `lang=swift` 或含 `Package.swift` / `*.xcodeproj` 的仓库才有（见 [code-style.md](code-style.md) 第五节） | Swift 侧缩进 2/4 空格混用，强解包与 `try!` 无人拦 |
 | 命令入口 | `Makefile` | 七个必备目标 build / dev / test / lint / fmt / docker / clean（见 [makefile.md](makefile.md)） | 每个仓库一套方言，换个仓就得重读一遍怎么构建 |
 
 ---
