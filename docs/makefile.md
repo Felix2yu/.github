@@ -120,8 +120,9 @@ docker: build
 `juanshu`、`chuanyanX`、`huaxing`、`liuying`、`qBittorrentX`、`zhongmiao`、`GoldPrice`
 十个 Swift 客户端没有镜像流程——它们在 `check-repo-hygiene.py` 的 `NO_DOCKER` 中登记豁免
 `docker` 目标，其余目标（`build` / `dev` / `test` / `lint` / `fmt` / `clean`）照常补齐。
-其中 `ntfyx`、`Manping` 的 `fmt` 仍沿用旧写法（`command -v swift-format` 判空，工具链 `usr/bin`
-不在 PATH 时会静默跳过），列入后续收敛项。
+其中 `ntfyx`、`Manping` 的 `fmt` 早期沿用旧写法（`command -v swift-format` 判空，工具链
+`usr/bin` 不在 PATH 时会静默跳过），已于 2026-12-30 收敛为 `xcrun swift-format format -i`，
+并补齐 `lint-strict`（`xcrun swift-format lint -r --strict`）。
 
 ---
 
