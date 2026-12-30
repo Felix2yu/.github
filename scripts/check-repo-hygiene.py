@@ -111,7 +111,7 @@ SWIFT_FORMAT_FILE = ".swift-format"
 MAKE_TARGETS = ["build", "dev", "test", "lint", "fmt", "docker", "clean"]
 MAKE_TARGETS_NO_DOCKER = [t for t in MAKE_TARGETS if t != "docker"]
 # 本就没有 docker 目标的仓库：没有 Dockerfile，发布走 Release 二进制
-NO_DOCKER = {"liuying-engine", "ntfyx", "Manping", "顾曲"}
+NO_DOCKER = {"liuying-engine", "ntfyx", "Manping", "顾曲", "juanshu", "chuanyanX"}
 
 # 已登记例外：理由写在这里，脚本打印成「已登记」而不是沉默跳过。
 # ntfy 已补齐卫生块（.gitignore 基线规则 + Makefile 七目标）并从例外移出；

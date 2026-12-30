@@ -81,6 +81,16 @@ REPOS: dict[str, dict] = {
         lang="swift",
         ci_exempt="SwiftUI 客户端（XcodeGen + xcode-27 runner，自建 build.yml），无 Go/Web reusable 入口",
     ),
+    # 自研 Swift 应用（XcodeGen + xcodebuild，App/Packages 分包），自建 ci.yml
+    "juanshu": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（XcodeGen + xcode-27 runner，自建 ci.yml），无 Go/Web reusable 入口",
+    ),
+    # 传言客户端：2026-12-13 从 ntfyx 分支出，是 ntfyx 的继任者（SwiftPM，自建 build.yml）
+    "chuanyanX": dict(
+        lang="swift",
+        ci_exempt="Swift 客户端（xcode-27 runner，自建 build.yml），无 Go/Web reusable 入口",
+    ),
     # 仅存在于登记表、工作区未 checkout 的 fork / 第三方：README 与 LICENSE 沿用上游
     "healthchecks": dict(lang="python", fork=True),
     "GoldPrice": dict(lang="python", fork=True),
