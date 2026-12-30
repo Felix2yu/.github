@@ -20,6 +20,7 @@ Felix2yu/.github/
 │   ├── docker.md              容器镜像（装配式 / 非 root / 基镜像 pin / 探活）
 │   ├── backup.md              SQLite 备份契约（应用自导出 / BACKUP_SQLITE_* / exec 身份）
 │   ├── api-contract.md        Go 服务 HTTP 契约（命名 / 健康检查 / 错误体 / 鉴权 / 删除生命周期）
+│   ├── mcp-contract.md        MCP 服务端契约（官方 SDK / 无状态传输 / 鉴权 / 工具注解与测试）
 │   ├── p1-changes.md          跨仓库统一治理变更说明（P1：错误脱敏 / 环境变量前缀 / AGENTS.md / Go 基线）
 │   ├── repo-baseline.md       仓库基线（README / LICENSE / CI / 三件套 / 忽略规则）
 │   ├── dependabot.md          依赖更新配置与合并策略
