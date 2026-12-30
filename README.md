@@ -544,11 +544,11 @@ python3 scripts/check-cpu-baseline.py        # CPU 指令集基线
 |---|---|
 | PWA 契约 | 16 个登记仓库 16/16 通过（`check-pwa.py`）；位图深度校验因缺 Pillow 跳过，`*` 项仅查文件存在 |
 | 容器镜像 | 24 个仓库 24/24 全绿（含 ntfy：基镜 pin `alpine:3.24` + `TZ` + `HEALTHCHECK /healthz`） |
-| 仓库基线 | `--all` 29 个登记仓库 0 待修（`ntfy`/`ntfyx`/`Manping` 纳入；`healthchecks`/`GoldPrice` 等 4 个未 checkout 显示 `--`） |
-| 仓库卫生 | `--all` 25 个仓库 25/25 全绿（`EXEMPT` 已清空，ntfy 不再是例外） |
-| 格式基线 | `sync-format-baseline.py --check` 全部一致（9 个仓库 `.golangci.yml` 漂移收敛、ntfyx/Manping 接入） |
+| 仓库基线 | 30 个登记仓库（含 2026-12-30 新增 `顾曲` 全绿）；其余待修为 GitHub 侧标签缺失（`ntfyx`/`Manping`/`fengyue`/`liuying-engine`）与 `ntfy` 上游 merge 中状态；`healthchecks`/`GoldPrice` 等未 checkout 显示 `--` |
+| 仓库卫生 | `--all` 26 个仓库 25/25 全绿（`ntfy` 上游 merge 中暂 NG，其余全绿；`EXEMPT` 已清空，`顾曲` 已纳入） |
+| 格式基线 | `sync-format-baseline.py --check` 全部一致（2026-12-30 跨仓分发 31 处：各仓 `.editorconfig`、`ntfyx`/`Manping`/`顾曲` 的 `.swift-format`、`whoami/.golangci.yml`） |
 | CPU 指令集 | 18 个仓库 0 提示（`--build` 产物扫描未在本机执行） |
 | HTTP 契约 | 22 个 HTTP 仓库全部注册 `/healthz`（含 fork ntfy，旧 `/v1/health` 保留别名）；A 层与老项目 4xx/5xx 错误脱敏；全部 Go 仓库 1.27（含 ntfy）；`AGENTS.md` 齐备；应用配置 env `<APP>_` 前缀并保留旧名兼容回退 |
 | 构建 / 前端 | `check-embed.py` 23/23 通过；`check-pm-blocks.sh` 全过；`check-reusable-inputs.py` 需 `pyyaml`（本机缺，未跑） |
 
-> 2026-12-30：新增 Swift 格式基线（`templates/swift-format.json` → `.swift-format`，契约见 `docs/code-style.md` 第五节），`templates/editorconfig` 增补 `[*.swift]` 4 空格。模板已更新、尚未跨仓分发：跑一次 `python3 scripts/sync-format-baseline.py` 即可恢复一致性（当前 28 处待写：各仓 `.editorconfig` + ntfyx/Manping 的 `.swift-format`）。
+> 2026-12-30：新增 Swift 格式基线（`templates/swift-format.json` → `.swift-format`，契约见 `docs/code-style.md` 第五节），`templates/editorconfig` 增补 `[*.swift]` 4 空格；已完成跨仓分发（31 处写入，`--check` 全部一致）。`顾曲` 登记 `lang="swift"`（`REPOS` / `NO_DOCKER`），补齐 `AGENTS.md`、`LICENSE`、`.github/dependabot.yml`、`.github/workflows/build.yml`、`Makefile` 与 `.gitignore` 基线块，基线与卫生自检均全绿。

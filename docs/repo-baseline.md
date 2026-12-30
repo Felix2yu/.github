@@ -272,6 +272,7 @@ xcuserdata/
    `*.mobileprovision` 一旦入库，历史里就永远留着；忽略规则是最后一道闸。
 6. **fork 仓库按登记套用最小基线块**（见第七节）：`ntfy`、`ntfyx`、`Manping` 已对齐本块，
    合并上游时保留这些定制；仅登记未 checkout 的 `healthchecks`、`GoldPrice` 不套用。
+   自研 Swift 仓 `顾曲` 同样按本块补齐。
 
 > 例外：`.cursorrules`、`AGENTS.md`、`CLAUDE.md` 这类**单文件**约定通常是想共享的，
 > 不在本规则范围内。判断标准：这个文件是给我自己看的，还是给协作者看的。
@@ -297,6 +298,11 @@ xcuserdata/
   模板（`Manping` 自有 `linguist` 规则经 `format_keep` 保留）、`dependabot.yml`、`.gitignore`
   基线块与 Makefile 统一目标；`NO_DOCKER` 豁免 `docker` 目标，`ci_exempt` 登记
   「xcode-27 runner，无 Go/Web reusable 入口」。
+- **`顾曲`**（自研 SwiftUI 客户端，XcodeGen 工程）：2026-12-30 登记进 `REPOS`（`lang="swift"`），
+  补齐 `AGENTS.md`、`LICENSE`、`.github/dependabot.yml`（swift + github-actions）、
+  `.gitignore` 基线块、`Makefile` 统一目标、`.editorconfig` / `.gitattributes` / `.swift-format`
+  与自建 `build.yml`（`xcode-27` runner）；`NO_DOCKER` 豁免 `docker` 目标，`ci_exempt` 登记
+  「XcodeGen + xcode-27 runner，无 Go/Web reusable 入口」。
 - **`ntfy` 不再走 `EXEMPT` 卫生豁免**：`check-repo-hygiene.py` 的 `EXEMPT` 已清空。
 
 > `whoami` 早先被归入此类，2026-10-16 经确认为**自研仓库**（只是早期借鉴了上游

@@ -158,12 +158,13 @@ Makefile 只做薄封装并保留 dev/test/docker/clean 便捷目标。根目录
 | WebMonitor | Python backend/ | `frontend/`·Vite | Dockerfile.slim + frontend/Dockerfile + compose×2 | 部分豁免（自有镜像流程，go-dir 传空）；frontend→web 可选 |
 | ntfy | 上游平铺（`main.go` 在根，`server/`·`web/` 随上游） | web/·上游 Vue | 根（上游 Dockerfile，P2 补基镜 pin/TZ/HEALTHCHECK） | ✓ 2026-12 P2 纳管（布局保留上游，见下） |
 | ntfyx / Manping | Swift 客户端（`Package.swift`） | 无 | 无 | ✓ 2026-12 P2 纳管（`NO_DOCKER` 豁免 docker 目标） |
+| 顾曲 | Swift 客户端（XcodeGen：`project.yml` + `Guqu.xcodeproj`） | 无 | 无 | ✓ 2026-12-30 纳管（`NO_DOCKER` 豁免 docker 目标；自建 build.yml） |
 | GoldPrice | Swift | 无 | 无 | ✖ 仅登记（未 checkout） |
 
 **当前统计（2026-12 P2 刷新）**：Go 布局 根 + `cmd/`×20 / 平铺×2（liuying-engine、
 docker-db-auto-backup）+ 上游平铺×1（ntfy）；前端命名 web/×18（含 qbhive `web/static` 与
 ntfy 上游 `web/`）/ frontend×1（WebMonitor，待其批次）/ 无×5（liuxia、whoami、yuexi、
-liuying-engine、docker-db-auto-backup）/ Swift 客户端×3；compose 后缀 **.yaml 已清零**；
+liuying-engine、docker-db-auto-backup）/ Swift 客户端×4（ntfyx、Manping、顾曲、GoldPrice）；compose 后缀 **.yaml 已清零**；
 降权已全部收口到公共基镜（alpine 3.24 系 + mujian 走 debian 版；huozhi 另保留生成 JWT
 的 entrypoint）；缺 .dockerignore 仅剩 liuying-engine（CLI 型、无 Dockerfile，不适用）。
 
@@ -178,7 +179,8 @@ Go 布局 根+cmd+internal×8 / server×2 / backend×3 / 平铺×4 / 上游×1�
 > 不按第 1 节重排，以免每次合并上游都冲突；其仓库契约（`/healthz`、Go 1.27、Makefile
 > 七目标、卫生基线、dependabot labels、`AGENTS.md`）自 2026-12 P2 起已对齐。
 > `ntfyx`/`Manping` 为 Swift Package 标准布局，登记 `lang=swift`、`NO_DOCKER` 豁免 `docker` 目标，
-> 并随 `sync-format-baseline.py` 获得 `.swift-format` 格式基线。
+> 并随 `sync-format-baseline.py` 获得 `.swift-format` 格式基线。`顾曲` 为自研 SwiftUI 客户端
+> （XcodeGen 工程，无 Go/Web 前端），同样登记 `lang=swift` 并按 Swift 基线纳管。
 > `docker-db-auto-backup` 的根全平铺属 CLI 型，暂按可接受处理。
 
 ### 迁移批次路线图

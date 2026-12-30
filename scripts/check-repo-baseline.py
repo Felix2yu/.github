@@ -65,7 +65,8 @@ REPOS: dict[str, dict] = {
     # whoami 不是 fork（历史上被误登记为 fork=True，已按用户确认改为常规自研仓）
     "whoami": dict(lang="go"),
     # fork 跟踪上游：除 apprise 外（Swift 两个客户端 + Go 的 ntfy）也按本契约治理，
-    # ntfy 已在上面按常规 Go 仓登记；下面两个 Swift 仓无 Go/Web reusable 入口，走专用 xcode runner。
+    # ntfy 已在上面按常规 Go 仓登记；下面的 ntfyx / Manping 两个 fork Swift 仓无 Go/Web
+    # reusable 入口，走专用 xcode runner；自研的顾曲同样按 Swift 基线纳管（见下）。
     "ntfyx": dict(
         lang="swift",
         ci_exempt="SwiftUI 客户端（xcode-27 runner），无 Go/Web reusable 入口",
@@ -74,6 +75,11 @@ REPOS: dict[str, dict] = {
         lang="swift",
         ci_exempt="SwiftUI 客户端（xcode-27 runner），无 Go/Web reusable 入口",
         format_keep=[".gitattributes"],
+    ),
+    # 自研 SwiftUI 客户端（XcodeGen + xcodebuild，无 GitHub remote），按 Swift 基线纳管
+    "顾曲": dict(
+        lang="swift",
+        ci_exempt="SwiftUI 客户端（XcodeGen + xcode-27 runner，自建 build.yml），无 Go/Web reusable 入口",
     ),
     # 仅存在于登记表、工作区未 checkout 的 fork / 第三方：README 与 LICENSE 沿用上游
     "healthchecks": dict(lang="python", fork=True),

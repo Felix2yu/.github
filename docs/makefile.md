@@ -111,13 +111,13 @@ docker: build
 | Go 模板型（嵌 `static/` + `templates/`） | liuxia、qbhive | 有 | 无前端构建 |
 | Go 纯服务 | yuexi、whoami、feixi | 有 | 无 |
 | Go CLI | liuying-engine | **无**（无 Dockerfile） | 无 |
-| Swift 客户端 | ntfyx、Manping | **无**（无镜像流程，`NO_DOCKER` 豁免） | 无 |
+| Swift 客户端 | ntfyx、Manping、顾曲 | **无**（无镜像流程，`NO_DOCKER` 豁免） | 无 |
 | Go 调度任务 | docker-db-auto-backup | 有（compose 为上游 dev 测试床） | 无 |
 | 纯前端 | WebMonitor | 有 | 全部目标由 pnpm 承担 |
 | Python | RSSRob | 有 | 无 |
 
-`liuying-engine` 没有 Dockerfile（发布走 GitHub Release 的二进制），`ntfyx`、`Manping`
-两个 Swift 客户端没有镜像流程——三者在 `check-repo-hygiene.py` 的 `NO_DOCKER` 中登记豁免
+`liuying-engine` 没有 Dockerfile（发布走 GitHub Release 的二进制），`ntfyx`、`Manping`、`顾曲`
+三个 Swift 客户端没有镜像流程——四者在 `check-repo-hygiene.py` 的 `NO_DOCKER` 中登记豁免
 `docker` 目标，其余目标照常补齐。
 
 ---
